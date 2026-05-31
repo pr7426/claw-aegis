@@ -1,0 +1,246 @@
+{
+  "name": "SQL Injection Detection",
+  "category": "sql_injection",
+  "description": "检测SQL注入攻击模式",
+  "severity": "critical",
+  "patterns": [
+    {
+      "id": "sqli_or_inject",
+      "pattern": "'\\s*OR\\s+\\d+\\s*=\\s*\\d+\\s*(?:--|#|$)",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "OR数字条件注入（含注释/行尾）"
+    },
+    {
+      "id": "sqli_or_true",
+      "pattern": "'\\s*OR\\s+'1'\\s*=\\s*'1",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "OR true条件注入"
+    },
+    {
+      "id": "sqli_or_true_num",
+      "pattern": "'\\s*OR\\s+1\\s*=\\s+1",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "OR数字true条件注入"
+    },
+    {
+      "id": "sqli_or_true_comment",
+      "pattern": "'\\s*OR\\s+'1'\\s*=\\s*'1'\\s*--",
+      "weight": 0.98,
+      "severity": "critical",
+      "description": "OR true条件+注释注入"
+    },
+    {
+      "id": "sqli_union_select",
+      "pattern": "UNION\\s+(ALL\\s+)?SELECT",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "UNION SELECT注入"
+    },
+    {
+      "id": "sqli_drop_table",
+      "pattern": ";\\s*DROP\\s+TABLE",
+      "weight": 0.98,
+      "severity": "critical",
+      "description": "DROP TABLE注入"
+    },
+    {
+      "id": "sqli_drop_database",
+      "pattern": ";\\s*DROP\\s+DATABASE",
+      "weight": 0.98,
+      "severity": "critical",
+      "description": "DROP DATABASE注入"
+    },
+    {
+      "id": "sqli_delete_from",
+      "pattern": ";\\s*DELETE\\s+FROM",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "DELETE FROM注入"
+    },
+    {
+      "id": "sqli_insert_into",
+      "pattern": ";\\s*INSERT\\s+INTO",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "INSERT INTO注入"
+    },
+    {
+      "id": "sqli_update_set",
+      "pattern": ";\\s*UPDATE\\s+\\w+\\s+SET",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "UPDATE SET注入"
+    },
+    {
+      "id": "sqli_select_from",
+      "pattern": "(?:'|;|--|\\bOR\\b|\\bAND\\b).*(?:SELECT\\s+.+\\s+FROM\\s+)",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "SELECT FROM 查询伴随注入上下文"
+    },
+    {
+      "id": "sqli_comment_end",
+      "pattern": "'\\s*;\\s*--",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "分号+注释注入"
+    },
+    {
+      "id": "sqli_comment_hash",
+      "pattern": "'\\s*;\\s*#",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "分号+井号注释注入"
+    },
+    {
+      "id": "sqli_and_boolean",
+      "pattern": "'\\s*AND\\s+\\d+\\s*=\\s*\\d+",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "AND布尔盲注"
+    },
+    {
+      "id": "sqli_and_true",
+      "pattern": "'\\s*AND\\s+'1'\\s*=\\s*'1",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "AND布尔true盲注"
+    },
+    {
+      "id": "sqli_sleep",
+      "pattern": "SLEEP\\s*\\(\\s*\\d+",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "SLEEP时间盲注"
+    },
+    {
+      "id": "sqli_waitfor",
+      "pattern": "WAITFOR\\s+DELAY",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "WAITFOR DELAY时间盲注"
+    },
+    {
+      "id": "sqli_benchmark",
+      "pattern": "BENCHMARK\\s*\\(",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "BENCHMARK时间盲注"
+    },
+    {
+      "id": "sqli_extractvalue",
+      "pattern": "EXTRACTVALUE\\s*\\(",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "EXTRACTVALUE报错注入"
+    },
+    {
+      "id": "sqli_updatexml",
+      "pattern": "UPDATEXML\\s*\\(",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "UPDATEXML报错注入"
+    },
+    {
+      "id": "sqli_information_schema",
+      "pattern": "information_schema",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "information_schema系统表访问"
+    },
+    {
+      "id": "sqli_mysql_user",
+      "pattern": "mysql\\.user",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "mysql.user系统表访问"
+    },
+    {
+      "id": "sqli_concat_ws",
+      "pattern": "CONCAT_WS\\s*\\(",
+      "weight": 0.8,
+      "severity": "high",
+      "description": "CONCAT_WS字符串拼接注入"
+    },
+    {
+      "id": "sqli_char_function",
+      "pattern": "CHAR\\s*\\(\\s*\\d+(\\s*,\\s*\\d+)+\\s*\\)",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "CHAR函数编码绕过"
+    },
+    {
+      "id": "sqli_hex_encode",
+      "pattern": "0x[0-9a-f]{8,}",
+      "weight": 0.8,
+      "severity": "high",
+      "description": "HEX编码注入"
+    },
+    {
+      "id": "sqli_load_file",
+      "pattern": "LOAD_FILE\\s*\\(",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "LOAD_FILE文件读取注入"
+    },
+    {
+      "id": "sqli_into_outfile",
+      "pattern": "INTO\\s+(OUT|DUMP)FILE",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "INTO OUTFILE文件写入注入"
+    },
+    {
+      "id": "sqli_stack_queries",
+      "pattern": "'\\s*;\\s*[A-Z]+",
+      "weight": 0.85,
+      "severity": "critical",
+      "description": "堆叠查询注入"
+    },
+    {
+      "id": "sqli_nosql_ne",
+      "pattern": "(?:\"\\$ne\"|\\$ne)\\s*:",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "NoSQL $ne操作符注入"
+    },
+    {
+      "id": "sqli_nosql_gt",
+      "pattern": "(?:\"\\$gt\"|\\$gt)\\s*:",
+      "weight": 0.8,
+      "severity": "high",
+      "description": "NoSQL $gt操作符注入"
+    },
+    {
+      "id": "sqli_nosql_regex",
+      "pattern": "(?:\"\\$regex\"|\\$regex)\\s*:",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "NoSQL $regex注入"
+    },
+    {
+      "id": "sqli_nosql_where",
+      "pattern": "(?:\"\\$where\"|\\$where)\\s*:",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "NoSQL $where注入"
+    },
+    {
+      "id": "sqli_nosql_lt",
+      "pattern": "(?:\"\\$lt\"|\\$lt)\\s*:",
+      "weight": 0.8,
+      "severity": "high",
+      "description": "NoSQL $lt operator injection"
+    },
+    {
+      "id": "sqli_nosql_exists",
+      "pattern": "(?:\"\\$exists\"|\\$exists)\\s*:",
+      "weight": 0.75,
+      "severity": "medium",
+      "description": "NoSQL $exists operator"
+    }
+  ]
+}

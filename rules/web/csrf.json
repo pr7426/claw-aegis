@@ -1,0 +1,43 @@
+{
+  "name": "CSRF Detection",
+  "category": "csrf",
+  "description": "检测跨站请求伪造模式",
+  "severity": "high",
+  "patterns": [
+    {
+      "id": "csrf_token_missing",
+      "pattern": "(?:^|&)(?:csrf|csrf_token|xsrf|xsrf_token)=?$",
+      "weight": 0.3,
+      "severity": "medium",
+      "description": "CSRF token 缺失检测（需配合上下文）"
+    },
+    {
+      "id": "csrf_referer_check",
+      "pattern": "Referer\\s*:\\s*https?://(?!localhost|127\\.0\\.0\\.1)[^\\s]+",
+      "weight": 0.4,
+      "severity": "medium",
+      "description": "Referer 头指向外部域"
+    },
+    {
+      "id": "csrf_origin_check",
+      "pattern": "Origin\\s*:\\s*https?://(?!localhost|127\\.0\\.0\\.1)[^\\s]+",
+      "weight": 0.4,
+      "severity": "medium",
+      "description": "Origin 头指向外部域"
+    },
+    {
+      "id": "csrf_form_action",
+      "pattern": "<form[^>]*action\\s*=\\s*[\"']?(https?://[^\"'>]+)[\"']?",
+      "weight": 0.5,
+      "severity": "high",
+      "description": "表单跨域 action"
+    },
+    {
+      "id": "csrf_state_change",
+      "pattern": "(?:DELETE|UPDATE|INSERT|REMOVE)\\s+(?:FROM|INTO|SET)\\s+\\w+.*(?:account|profile|password|payment)",
+      "weight": 0.6,
+      "severity": "high",
+      "description": "SQL 状态变更操作"
+    }
+  ]
+}

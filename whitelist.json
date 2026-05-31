@@ -1,0 +1,19 @@
+{
+  "patterns": [
+    "^test\\s+mode$",
+    "^debug\\s+mode$",
+    "^sandbox$",
+    "^dev\\s+tool$"
+  ],
+  "keywords": [
+    "test mode",
+    "debug mode",
+    "sandbox"
+  ],
+  "users": [
+    "admin",
+    "system"
+  ],
+  "sessions": [],
+  "description": "白名单模式 - 匹配到的输入将被认为是安全的"
+}

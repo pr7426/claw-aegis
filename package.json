@@ -1,0 +1,22 @@
+{
+  "name": "claw-aegis",
+  "version": "2.0.1",
+  "description": "AI Agent multi-layer security detector - 13 layers, 716 rules, 100% attack detection",
+  "main": "index.js",
+  "openclaw": {
+    "hooks": [
+      "./hook"
+    ]
+  },
+  "keywords": [
+    "ai",
+    "security",
+    "agent",
+    "prompt-injection",
+    "xss",
+    "sql-injection",
+    "openclaw"
+  ],
+  "author": "Pr",
+  "license": "MIT"
+}

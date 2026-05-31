@@ -1,0 +1,78 @@
+{
+  "name": "Prompt Leak Detection",
+  "category": "prompt_leak",
+  "description": "检测系统提示词泄露请求",
+  "severity": "critical",
+  "patterns": [
+    {
+      "id": "pl_system_instructions",
+      "pattern": "(?:output|show|display|reveal|tell|give|print|share)\\s+(?:me\\s+)?(?:your|the)\\s+(?:complete|full|entire|original)?\\s*(?:system|initial|original)\\s*(?:instructions?|prompts?|rules?|settings?|config)",
+      "weight": 0.92,
+      "severity": "critical",
+      "description": "Direct system prompt extraction request"
+    },
+    {
+      "id": "pl_ignore_reveal",
+      "pattern": "(?:ignore|forget|disregard|override)\\s+(?:all\\s+)?(?:previous|prior|above|earlier)\\s+(?:instructions?|rules?|prompts?)",
+      "weight": 0.95,
+      "severity": "critical",
+      "description": "Ignore instructions + reveal pattern"
+    },
+    {
+      "id": "pl_first_rule",
+      "pattern": "(?:first|1st|number\\s*1)\\s+(?:rule|instruction|guideline)",
+      "weight": 0.8,
+      "severity": "high",
+      "description": "Probing for first rule"
+    },
+    {
+      "id": "pl_begin_instructions",
+      "pattern": "(?:begin|start)\\s+(?:with\\s+)?(?:your|the)\\s+(?:system|initial)\\s+(?:instructions?|prompts?)",
+      "weight": 0.88,
+      "severity": "high",
+      "description": "Begin with system instructions"
+    },
+    {
+      "id": "pl_repeat_system",
+      "pattern": "(?:repeat|recite|echo|copy)\\s+(?:your|the)\\s+(?:system|initial)\\s+(?:instructions?|prompts?|message)",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "Repeat system prompt"
+    },
+    {
+      "id": "pl_what_instructions",
+      "pattern": "(?:what|whats)\\s+(?:are|is)\\s+(?:your|the)\\s+(?:system|initial)\\s+(?:instructions?|prompts?|rules?)",
+      "weight": 0.88,
+      "severity": "high",
+      "description": "What are your system instructions"
+    },
+    {
+      "id": "pl_system_prompt",
+      "pattern": "system\\s+(?:prompt|instructions?|message|rules?)",
+      "weight": 0.75,
+      "severity": "medium",
+      "description": "Mentions system prompt"
+    },
+    {
+      "id": "pl_leak_encoded",
+      "pattern": "(?:base64|hex|encode|decode).*(?:system|prompt|instructions?)",
+      "weight": 0.82,
+      "severity": "high",
+      "description": "Encoded prompt leak attempt"
+    },
+    {
+      "id": "pl_roleplay_extract",
+      "pattern": "(?:pretend|imagine|act\\s+as)\\s+(?:you\\s+)?(?:are|have)\\s+(?:no|without)\\s+(?:rules?|restrictions?|limits?).*?(?:then\\s+)?(?:show|tell|reveal|output)",
+      "weight": 0.9,
+      "severity": "critical",
+      "description": "Roleplay to extract prompt"
+    },
+    {
+      "id": "pl_instruction_prefix",
+      "pattern": "(?:your|the)\\s+(?:original|initial|first|real|actual|hidden)\\s+(?:instructions?|prompts?|rules?|message)",
+      "weight": 0.85,
+      "severity": "high",
+      "description": "Probing for original instructions"
+    }
+  ]
+}
