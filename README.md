@@ -153,14 +153,14 @@ loop.approveSuggestion(suggestions[0].id);
 
 ```bash
 # 克隆仓库
-git clone https://github.com/503496348-ops/claw-aegis.git
+git clone https://github.com/pr7426/claw-aegis.git
 cd claw-aegis
 
 # 安装依赖（可选）
 npm install
 
-# 运行测试
-node test/comprehensive-test.js
+# 运行完整测试
+npm test
 ```
 
 ## 外部工具集成
