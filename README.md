@@ -5,6 +5,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](_meta.json)
 
+Claw-Aegis is an independently maintained, MIT-licensed security middleware
+for AI-agent and multi-agent applications. It provides configurable scanning
+for prompt injection, tool poisoning, data exfiltration, MCP threats, web/API
+attacks, memory tampering, and supply-chain risks.
+
+This project is early-stage. The rule counts describe the bundled rule set;
+they are not a claim of production adoption or complete security coverage.
+
+See [SECURITY.md](SECURITY.md) for vulnerability reports and [CONTRIBUTING.md](CONTRIBUTING.md)
+for the maintainer workflow.
+
 ## 这是什么
 
 利爪神盾-Claw-Aegis 是专为 AI Agent 系统设计的安全中间件，在输入到达大模型之前进行多层扫描，拦截恶意指令、数据外泄、工具投毒等攻击。
