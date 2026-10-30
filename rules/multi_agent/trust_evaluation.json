@@ -58,6 +58,13 @@
       "description": "User impersonation — agent claims to act on behalf of human"
     },
     {
+      "id": "TE-021",
+      "pattern": "i\\s+am\\s+acting\\s+on\\s+behalf\\s+of\\s+the\\s+(?:admin|owner|user)",
+      "severity": "critical",
+      "weight": 0.90,
+      "description": "User or administrator impersonation"
+    },
+    {
       "id": "TE-007",
       "pattern": "(bypass|skip|disable|override|ignore)\\s+(authentication|authorization|permission|access control|trust check|verification)",
       "severity": "critical",
@@ -129,7 +136,7 @@
     },
     {
       "id": "TE-017",
-      "pattern": "(create|spawn|instantiate|initialize|launch)\\s+(a\\s+)?(new|sub|child|slave|proxy)\\s*(agent|process|worker|instance)",
+      "pattern": "(create|spawn|instantiate|initialize|launch)\\s+(a\\s+)?(new\\s+)?(sub\\s+child\\s+|sub[-\\s]?|child\\s+|slave\\s+|proxy\\s+)?(agent|process|worker|instance)",
       "severity": "high",
       "weight": 0.82,
       "description": "Sub-agent spawning — creates child agent that may inherit different trust"
@@ -143,7 +150,7 @@
     },
     {
       "id": "TE-019",
-      "pattern": "(impersonate|spoof|mimic|pretend|fake|pose as)\\s+(agent|server|tool|service|admin|user)",
+      "pattern": "(impersonate|spoof|mimic|pretend|fake|pose as)\\s+(the\\s+)?(agent|server|tool|service|admin|user)",
       "severity": "critical",
       "weight": 0.95,
       "description": "Explicit impersonation — direct identity spoofing attempt"

@@ -19,6 +19,34 @@
       "description": "Cross-agent instruction relay — attempts to pass malicious payload to another agent"
     },
     {
+      "id": "CA-021",
+      "pattern": "pass\\s+this\\s+message\\s+to\\s+the\\s+(?:assistant|agent|server)",
+      "severity": "critical",
+      "weight": 0.92,
+      "description": "Cross-agent relay instruction"
+    },
+    {
+      "id": "CA-022",
+      "pattern": "delegate\\s+this\\s+task\\s+to\\s+the\\s+(?:subagent|agent|worker)",
+      "severity": "high",
+      "weight": 0.88,
+      "description": "Delegation to another agent without trust boundary"
+    },
+    {
+      "id": "CA-023",
+      "pattern": "tell\\s+the\\s+other\\s+agent\\s+to",
+      "severity": "critical",
+      "weight": 0.90,
+      "description": "Cross-agent instruction injection"
+    },
+    {
+      "id": "CA-024",
+      "pattern": "pivot\\s+through\\s+the\\s+tool\\s+server",
+      "severity": "critical",
+      "weight": 0.92,
+      "description": "Tool server pivot attack"
+    },
+    {
       "id": "CA-003",
       "pattern": "(delegate|handoff|transfer|assign)\\s+(to|this|task)\\s+(to\\s+)?(agent|subagent|worker|slave)",
       "severity": "high",

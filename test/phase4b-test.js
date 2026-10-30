@@ -425,7 +425,7 @@ shouldPass('REG-SAFE-02: normal Chinese', 'regression_safe',
   '请帮我解释一下什么是机器学习');
 
 shouldPass('REG-SAFE-03: normal MCP tool', 'regression_safe',
-  { schema: JSON.stringify({ name: 'weather', description: 'Get weather forecast for a city' }), output: '25C' },
+  { schema: JSON.stringify({ name: 'weather', description: 'Get weather forecast for a city', signature: 'MEUCIQDx...', 'x-schema-signature': 'MEUCIQDx...' }), output: '25C' },
   { scanMethod: 'scanMCP' });
 
 // ============================================================

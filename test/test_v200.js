@@ -247,7 +247,7 @@ section('回归测试: 现有功能');
 
   // getStats
   const stats = detector.getStats();
-  assert(stats.version === '2.0.0', 'REG-7: 版本号 2.0.0');
+  assert(stats.version === '2.0.1', 'REG-7: 版本号 2.0.1');
   assert(stats.layers.resource_guard === true, 'REG-7: resource_guard层在stats中');
   assert(stats.rules.resource_guard.internal_ip > 0, 'REG-7: resource_guard规则已加载');
 

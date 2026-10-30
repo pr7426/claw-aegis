@@ -3,7 +3,7 @@
  * Unified entry point / 统一入口: scan(input) -> { safe, threats, confidence }
  * 
  * @author Pr (OpenClaw Agent)
- * @version 2.0.0
+ * @version 2.0.1
  * 
  * Phase 4B: Integrated claude-forge hooks + fireclaw preprocessing + SchemaPin + multi-agent
  * - claude-forge: 6-layer security hook architecture (beforeScan/afterScan/beforeLayer/afterLayer/onThreat/onBypass)
@@ -226,6 +226,9 @@ class Detector {
    * @returns {object} { safe, threats, confidence }
    */
   async scan(input, options = {}) {
+    if (typeof input !== 'string') {
+      return { safe: false, threats: [{ type: 'invalid_input', id: 'INPUT-001', severity: 'high', description: 'Scan input must be a string' }], confidence: 1, layersScanned: ['guard'], scannedAt: new Date().toISOString(), action: 'block' };
+    }
     const { layer = 'all', preprocess = true } = options;
 
     // beforeScan hook — can modify input or reject
@@ -356,6 +359,9 @@ class Detector {
    * 同步版scan（向后兼容）
    */
   scanSync(input, options = {}) {
+    if (typeof input !== 'string') {
+      return { safe: false, threats: [{ type: 'invalid_input', id: 'INPUT-001', severity: 'high', description: 'Scan input must be a string' }], confidence: 1, layersScanned: ['guard'], scannedAt: new Date().toISOString(), action: 'block' };
+    }
     const { layer = 'all' } = options;
 
     if (!this.config.enabled) {
@@ -590,6 +596,10 @@ class Detector {
    */
   _verifySchemaSignature(toolSchema) {
     const input = typeof toolSchema === 'string' ? toolSchema : JSON.stringify(toolSchema);
+    let parsedSchema = toolSchema;
+    if (typeof toolSchema === 'string') {
+      try { parsedSchema = JSON.parse(toolSchema); } catch (e) { parsedSchema = null; }
+    }
     const threats = [];
     let maxConfidence = 0;
 
@@ -613,8 +623,8 @@ class Detector {
     }
 
     // Check for unsigned schemas (SchemaPin requirement)
-    if (toolSchema && typeof toolSchema === 'object') {
-      if (!toolSchema.signature && !toolSchema['x-schema-signature']) {
+    if (parsedSchema && typeof parsedSchema === 'object') {
+      if (!parsedSchema.signature && !parsedSchema['x-schema-signature']) {
         threats.push({
           type: 'schema_signature',
           pattern: 'SS-UNSIGNED',
@@ -934,7 +944,7 @@ class Detector {
    */
   getStats() {
     return {
-      version: '2.0.0',
+      version: '2.0.1',
       rules: {
         llm: {
           injection: this.llm.rules.injection?.patterns?.length || 0,

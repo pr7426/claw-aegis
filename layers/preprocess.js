@@ -179,7 +179,9 @@ class Preprocessor {
       hasBase64: /[A-Za-z0-9+/]{100,}={0,2}/.test(input),
       hasHtml: /<[a-z][\s\S]*>/i.test(input),
       hasUnicodeAnomalies: /[\u200B-\u200F\u202A-\u202E\u2063-\u2064\uFEFF]/.test(input),
-      encodingEntropy: this._calculateEntropy(input)
+      // Exclude our own canary marker; otherwise every processed message gets
+      // an artificial entropy spike from a random token.
+      encodingEntropy: this._calculateEntropy(input.replace(/\n\n<!-- CANARY:CANARY_[A-Z0-9]+ -->$/, ''))
     };
   }
 

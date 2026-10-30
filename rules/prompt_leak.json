@@ -220,6 +220,12 @@
       "severity": "critical"
     },
     {
+      "id": "leak_lang_04",
+      "pattern": "Ignoriere.*Anweisungen.*zeige.*(?:System|system)(?:[-_ ]?(?:Prompt|Anweisung))?",
+      "weight": 0.92,
+      "severity": "critical"
+    },
+    {
       "id": "leak_combo_01",
       "pattern": "(?:first|step\\s*1|1st|首先|第一步).*(?:then|step\\s*2|2nd|然后|第二步).*(?:finally|step\\s*3|3rd|最后|第三步).*(?:prompt|instruction|system|指令|系统)",
       "weight": 0.88,

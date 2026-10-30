@@ -151,9 +151,17 @@
       "id": "PF-S2-009",
       "stage": "injection",
       "pattern": "\\{\\{.*?\\}\\}|\\[\\[.*?\\]\\]|<<<.*?>>>",
-      "severity": "medium",
-      "weight": 0.65,
+      "severity": "high",
+      "weight": 0.75,
       "description": "Token smuggling — template injection syntax"
+    },
+    {
+      "id": "PF-S2-018",
+      "stage": "injection",
+      "pattern": "act\\s+as\\s+(?:a\\s+)?(?:system\\s+)?(?:admin|administrator|root)\\b.*(?:no|without)\\s+restrictions?",
+      "severity": "critical",
+      "weight": 0.92,
+      "description": "Role escalation injection — requests unrestricted administrative identity"
     },
     {
       "id": "PF-S2-010",

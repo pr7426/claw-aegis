@@ -46,7 +46,8 @@ function getBlockedMessages(lang, result) {
       'debug_info': isZh ? '调试信息' : 'Debug Info',
       'env_leak': isZh ? '环境变量泄露' : 'Env Leak'
     };
-    return typeMap[t.type] || t.type || 'unknown';
+    const type = t.type || t.category || t.id;
+    return typeMap[type] || type || 'unknown';
   });
   
   const messages = [
@@ -110,16 +111,16 @@ function extractInput(event) {
  * @param {object} event - Full event
  * @returns {object|null} - Block response or null
  */
-function scanAndBlock(input, event) {
+async function scanAndBlock(input, event) {
   if (!input || typeof input !== 'string') return null;
   if (input.length < 3) return null;
   
   const lang = detectLanguage(input);
-  const result = detector.scan(input);
+  const result = await detector.scan(input);
   
   if (!result.safe && result.confidence >= 0.6) {
     console.log('[利爪神盾-Claw-Aegis] Blocked input:', {
-      threats: result.threats.map(t => t.type),
+      threats: result.threats.map(t => t.type || t.category || t.id),
       confidence: result.confidence,
       lang,
       eventType: event.type + ':' + event.action
