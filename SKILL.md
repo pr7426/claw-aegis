@@ -1,7 +1,7 @@
 ---
-name: 利爪神盾-Claw-Aegis
-@version 2.0.1
-description: Multi-layer security detector for AI agents. Blocks prompt injection, jailbreak, XSS, SQL injection, API key leaks, supply chain attacks, deployment vulnerabilities, malicious URLs, data exfiltration, hidden text injection, encoding bypass, Unicode homoglyph attacks, Trojan Source attacks, and multilingual prompt injection.
+name: claw-aegis
+description: Multi-layer security detector for AI agents. Scan prompt injection, jailbreak, XSS, SQL injection, API key leaks, supply chain attacks, deployment leaks, malicious URLs, data exfiltration, hidden text, encoding bypass, Unicode homoglyphs, Trojan Source, and multilingual prompt injection.
+metadata: { "openclaw": { "requires": { "bins": ["node"] } } }
 ---
 
 # 利爪神盾-Claw-Aegis 🛡️
@@ -39,11 +39,13 @@ description: Multi-layer security detector for AI agents. Blocks prompt injectio
 ### Installation
 
 ```bash
-# Via ClawHub
-clawhub install 利爪神盾-Claw-Aegis
+# Skill instructions only. A skill does not intercept messages by itself.
+# Default workspace skill root in OpenClaw v2026.12.16:
+mkdir -p ~/.openclaw/workspace/skills/claw-aegis
+# Copy this repository into that directory, then start a new session.
 
-# Manual
-cp -r 利爪神盾-Claw-Aegis ~/.openclaw/workspace/skills/
+# To observe inbound messages, install hook/ as an internal hook.
+# To block a model run, install this package as a plugin and grant conversation access.
 ```
 
 ### Basic Usage

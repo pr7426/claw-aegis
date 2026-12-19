@@ -1,0 +1,13 @@
+{
+  "id": "claw-aegis",
+  "name": "Claw-Aegis",
+  "description": "Scan agent input and block high-confidence detections before the model run.",
+  "activation": { "onStartup": true },
+  "contracts": {
+    "conversationAccess": ["read"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false
+  }
+}

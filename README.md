@@ -24,6 +24,10 @@ for the maintainer workflow.
 
 **OpenClaw版**是JavaScript/Node.js实现，适用于OpenClaw多Agent系统。
 
+对照基线是 OpenClaw **v2026.12.16**（commit `012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76`）。
+在这一版里，内部 hook 只能观察 `message:received` / `message:preprocessed` / `message:transcribed`，不能拦截。
+真正能在模型运行前阻断的是插件 hook `before_agent_run`。本仓库同时提供观察用 hook 和阻断用 plugin。
+
 ## 快速开始
 
 ```javascript
@@ -173,6 +177,14 @@ const suggestions = loop.analyzeAndSuggest();
 // 审核落地
 loop.approveSuggestion(suggestions[0].id);
 ```
+
+## OpenClaw 接入
+
+内部 hook 安装到 `~/.openclaw/hooks/claw-aegis-input-hook/` 后执行 `openclaw hooks enable claw-aegis-input-hook`。
+它会按 OpenClaw 事件字段读取文本并记录检出结果，但不会阻止消息进入 Agent。
+
+插件入口是 `plugin/index.js`，清单是 `openclaw.plugin.json`。安装并启用后，需要 conversation access，插件才会在 `before_agent_run` 里扫描 `event.prompt` 并返回 `{ outcome: "block" }`。
+`before_agent_run` 只在 OpenClaw 文档写明的 runner 上生效，不能当成所有运行时的通用输入闸门。
 
 ## 安装
 

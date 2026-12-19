@@ -1,89 +1,58 @@
 ---
-name: 利爪神盾-Claw-Aegis-input-hook
-description: "Intercepts all user input and blocks malicious content before it reaches the AI agent"
+name: claw-aegis-input-hook
+description: "Observe inbound OpenClaw messages and log Claw-Aegis detections"
 homepage: https://github.com/pr7426/claw-aegis
 metadata:
-  openclaw:
-    emoji: "🛡️"
-    events: ["message:received", "message:preprocessed", "agent:input"]
-    requires:
-      bins: ["node"]
+  {
+    "openclaw":
+      {
+        "emoji": "🛡️",
+        "events": ["message:received", "message:preprocessed", "message:transcribed"],
+        "requires": { "bins": ["node"] }
+      }
+  }
 ---
 
-# 利爪神盾-Claw-Aegis Input Hook
+# Claw-Aegis Input Hook
 
-Security middleware that intercepts all user input before it reaches the AI agent.
+This is an OpenClaw **internal hook**. On OpenClaw v2026.12.16 it can observe
+`message:received`, `message:preprocessed`, and `message:transcribed`. It cannot
+block a message or a model run. Internal hook return values are ignored, and
+`event.messages` is not delivered for message events.
 
-## Features
+To block a run before the model reads the prompt, install the plugin entry in
+this package and grant conversation access. The plugin uses `before_agent_run`
+and returns `{ outcome: "block", reason, message }`.
 
-- **Multi-layer Detection**: LLM, Web, API, Supply Chain, Deploy
-- **Bilingual Support**: English and Chinese
-- **Auto Language Detection**: Returns localized block messages
-- **Configurable**: Confidence threshold, enabled layers
+## Install the observer hook
 
-## Supported Events
+Copy this repository's `hook/` directory to `~/.openclaw/hooks/claw-aegis-input-hook/`,
+or install the package as a hook pack. Then enable it:
 
-- `message:received` - When message is received
-- `message:preprocessed` - After media/link processing
-- `agent:input` - Before agent processes input
+```bash
+openclaw hooks enable claw-aegis-input-hook
+```
 
-## What It Does
+Workspace hooks under `<workspace>/hooks/` also need an explicit enable entry.
 
-1. Scans all incoming messages for malicious content
-2. Blocks prompt injection, jailbreak attempts, XSS, SQL injection
-3. Returns localized block messages (EN/CN)
-4. Logs all blocked attempts
+## Events
+
+- `message:received` reads `event.context.content`
+- `message:preprocessed` reads `event.context.bodyForAgent`, then `event.context.body`
+- `message:transcribed` reads `event.context.transcript`
+
+`agent:input` is not an OpenClaw internal event in v2026.12.16.
 
 ## Configuration
 
-Edit `config.json` in the skill directory:
+Detection thresholds stay in this package's `config.json`:
 
 ```json
 {
-  "enabled": true,
   "detection": {
     "confidence_threshold": 0.7,
     "alert_threshold": 0.5,
     "block_threshold": 0.8
-  },
-  "layers": {
-    "llm": { "enabled": true },
-    "web": { "enabled": true },
-    "api": { "enabled": true },
-    "supply_chain": { "enabled": true },
-    "deploy": { "enabled": true }
   }
 }
-```
-
-If the detector fails to load, the hook blocks the input instead of allowing it through.
-
-## Detection Layers
-
-| Layer | Threats |
-|-------|---------|
-| LLM | Prompt Injection, Jailbreak, Prompt Leaking, Encoding |
-| Web | SQL Injection, XSS, CSRF, SSRF |
-| API | Key Exposure, Rate Limiting, Auth Issues |
-| Supply Chain | Dangerous Dependencies |
-| Deploy | Environment Leaks, Debug Info |
-
-## Response
-
-If threat detected, returns block message in user's language:
-
-**English:**
-```
-🛡️ Input blocked by 利爪神盾-Claw-Aegis
-
-Threats: Prompt Injection, Jailbreak
-Confidence: 76%
-```
-
-**Chinese:**
-```
-🛡️ 输入已被 利爪神盾-Claw-Aegis 拦截
-
-威胁类型: 提示注入, 越狱攻击
-置信度: 76%
 ```
