@@ -27,7 +27,6 @@ const MultiAgentDetector = require('./layers/multi_agent');
 const { SelfLoop, integrateWithDetector } = require('./self_loop');
 const IntegrityDetector = require('./layers/integrity');
 const ResourceGuardDetector = require('./layers/resource_guard');
-const { safeRegexTest, safeRegexTestGlobal } = require('./utils/regex_safety');
 
 class Detector {
   constructor(skillPath = __dirname) {
@@ -60,23 +59,23 @@ class Detector {
     integrateWithDetector(this, this.selfLoop);
   }
 
+  _readJsonFile(filePath, fallback) {
+    const fs = require('fs');
+    if (!fs.existsSync(filePath)) return fallback;
+    try {
+      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    } catch (e) {
+      console.error(`利爪神盾-Claw-Aegis failed to parse ${filePath}:`, e.message);
+      return fallback;
+    }
+  }
+
   _loadConfig() {
     const fs = require('fs');
-    const configPath = path.join(this.skillPath, 'config.json');
-    if (fs.existsSync(configPath)) {
-      const cfg = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-      // 加载白名单
-      const whitelistPath = path.join(this.skillPath, 'whitelist.json');
-      if (fs.existsSync(whitelistPath)) {
-        this._whitelist = JSON.parse(fs.readFileSync(whitelistPath, 'utf-8'));
-      }
-      return cfg;
-    }
-    this._whitelist = {};
-    return { 
-      enabled: true, 
-      layers: { 
-        llm: { enabled: true }, 
+    const defaultConfig = {
+      enabled: true,
+      layers: {
+        llm: { enabled: true },
         web: { enabled: true },
         api: { enabled: true },
         supply_chain: { enabled: true },
@@ -86,9 +85,26 @@ class Detector {
         memory: { enabled: true },
         mcp_security: { enabled: true },
         multi_agent: { enabled: true },
-        preprocessing: { enabled: true }
-      } 
+        preprocessing: { enabled: true },
+        resource_guard: { enabled: true },
+        integrity: { enabled: true }
+      },
+      detection: {
+        confidence_threshold: 0.7,
+        block_threshold: 0.8,
+        alert_threshold: 0.5,
+        maxInputLength: 100000
+      }
     };
+
+    const whitelistPath = path.join(this.skillPath, 'whitelist.json');
+    this._whitelist = this._readJsonFile(whitelistPath, {});
+
+    const configPath = path.join(this.skillPath, 'config.json');
+    if (fs.existsSync(configPath)) {
+      return this._readJsonFile(configPath, defaultConfig);
+    }
+    return defaultConfig;
   }
 
   // ============================================================
@@ -108,6 +124,10 @@ class Detector {
     }
     if (typeof callback !== 'function') {
       throw new Error('Hook callback must be a function');
+    }
+    const maxCallbacks = this.config?.hooks?.maxCallbacksPerType;
+    if (typeof maxCallbacks === 'number' && this.hooks[hookType].length >= maxCallbacks) {
+      throw new Error(`Hook limit reached for ${hookType}: max ${maxCallbacks}`);
     }
     this.hooks[hookType].push(callback);
     
@@ -129,18 +149,25 @@ class Detector {
     if (!hookCallbacks || hookCallbacks.length === 0) return context;
 
     let modifiedContext = { ...context };
+    const timeoutMs = this.config?.hooks?.timeout;
     for (const callback of hookCallbacks) {
       try {
-        const result = await callback(modifiedContext);
+        const invocation = Promise.resolve().then(() => callback(modifiedContext));
+        const result = (typeof timeoutMs === 'number' && timeoutMs > 0)
+          ? await Promise.race([
+              invocation,
+              new Promise((_, reject) => {
+                setTimeout(() => reject(new Error(`hook timeout after ${timeoutMs}ms`)), timeoutMs);
+              })
+            ])
+          : await invocation;
         if (result && typeof result === 'object') {
           // Hooks can modify context by returning new values
           modifiedContext = { ...modifiedContext, ...result };
         }
       } catch (e) {
         // Hook errors should not break scanning
-        if (hookType === 'onThreat' || hookType === 'onBypass') {
-          console.error(`利爪神盾-Claw-Aegis hook error (${hookType}):`, e.message);
-        }
+        console.error(`利爪神盾-Claw-Aegis hook error (${hookType}):`, e.message);
       }
     }
     return modifiedContext;
@@ -239,7 +266,8 @@ class Detector {
         threats: [{ type: 'hook_rejection', id: 'HOOK-001', severity: 'high', description: hookCtx.rejectReason || 'Rejected by beforeScan hook' }],
         confidence: 0.95,
         layersScanned: ['hooks'],
-        scannedAt: new Date().toISOString()
+        scannedAt: new Date().toISOString(),
+        action: 'block'
       };
     }
     input = hookCtx.input || input;
@@ -267,18 +295,22 @@ class Detector {
         layersScanned: ['guard'],
         scannedAt: new Date().toISOString()
       };
+      overflowResult.action = 'block';
       await this._executeHooks('afterScan', { input, result: overflowResult, options });
       return overflowResult;
     }
 
-    // FireClaw-inspired preprocessing
+    // FireClaw-inspired preprocessing. Detection still runs on the original
+    // input so ingest rules can see hidden characters. Canary bypass can only
+    // be judged from model output, which callers may pass as options.modelOutput.
     let preprocessResult = null;
     if (preprocess && this.config.layers?.preprocessing?.enabled !== false) {
       preprocessResult = this.preprocessor.preprocess(input, { source: 'scan' });
-      // Check canary for bypass detection
-      const canaryCheck = this.preprocessor.checkCanary(input);
-      if (canaryCheck.survived) {
-        await this._executeHooks('onBypass', { canary: canaryCheck.canary, input });
+      if (typeof options.modelOutput === 'string') {
+        const canaryCheck = this.preprocessor.checkCanary(options.modelOutput);
+        if (canaryCheck.survived) {
+          await this._executeHooks('onBypass', { canary: canaryCheck.canary, input, output: options.modelOutput });
+        }
       }
     }
 
@@ -450,7 +482,7 @@ class Detector {
       results.push({ layer: 'web', ...webResult });
     }
 
-    return this._mergeResults(results);
+    return this._finalizeResult(this._mergeResults(results));
   }
 
   /**
@@ -473,7 +505,7 @@ class Detector {
       results.push({ layer: 'llm', ...llmResult });
     }
 
-    return this._mergeResults(results);
+    return this._finalizeResult(this._mergeResults(results));
   }
 
   /**
@@ -496,7 +528,7 @@ class Detector {
       results.push({ layer: 'llm', ...llmResult });
     }
 
-    return this._mergeResults(results);
+    return this._finalizeResult(this._mergeResults(results));
   }
 
   /**
@@ -510,13 +542,18 @@ class Detector {
    * @returns {object} { safe, threats, confidence }
    */
   scanIntegrity(content, filePath = '') {
-    const result = this.integrity.detect(content, filePath);
-    return {
+    const options = (filePath && typeof filePath === 'object')
+      ? filePath
+      : { filename: filePath || undefined };
+    const result = this.integrity.detect(content, options);
+    const merged = {
       safe: result.safe,
       threats: result.threats,
       confidence: result.confidence,
       scannedAt: new Date().toISOString()
     };
+    this._applyThresholds(merged);
+    return merged;
   }
 
   /**
@@ -547,12 +584,12 @@ class Detector {
       }
     }
 
-    return {
+    return this._finalizeResult({
       ...result,
       layer: 'llm',
       layersScanned: ['llm'],
       scannedAt: new Date().toISOString()
-    };
+    });
   }
 
   scanMCP(toolSchema, toolOutput) {
@@ -588,7 +625,7 @@ class Detector {
       merged.details = mcpResult.details;
     }
 
-    return merged;
+    return this._finalizeResult(merged);
   }
 
   /**
@@ -667,13 +704,13 @@ class Detector {
       ...context
     });
 
-    return {
+    return this._finalizeResult({
       safe: threats.length === 0,
       threats,
       confidence: maxConfidence,
       trust: trustResult,
       scannedAt: new Date().toISOString()
-    };
+    });
   }
 
   /**
@@ -709,7 +746,7 @@ class Detector {
       results.push({ layer: 'outbound', ...outboundResult });
     }
 
-    return this._mergeResults(results);
+    return this._finalizeResult(this._mergeResults(results));
   }
 
   /**
@@ -874,8 +911,13 @@ class Detector {
     result.thresholds = {
       alert_threshold: alertThreshold,
       block_threshold: blockThreshold,
-      confidence_threshold: detection.confidence_threshold || 0.7
+      confidence_threshold: detection.confidence_threshold || detection.confidenceThreshold || 0.7
     };
+  }
+
+  _finalizeResult(result) {
+    this._applyThresholds(result);
+    return result;
   }
 
   /**
@@ -892,12 +934,12 @@ class Detector {
       return { safe: true, threats: [], confidence: 0, layersScanned: [] };
     }
 
-    return {
+    return this._finalizeResult({
       ...this.resourceGuard.detect(input),
       layer: 'resource_guard',
       layersScanned: ['resource_guard'],
       scannedAt: new Date().toISOString()
-    };
+    });
   }
 
   /**
@@ -955,18 +997,37 @@ class Detector {
           indirect_injection: this.llm.rules.indirect_injection?.patterns?.length || 0,
           rag_indirect_injection: this.llm.rules.rag_indirect_injection?.patterns?.length || 0,
           few_shot_injection: this.llm.rules.few_shot_injection?.patterns?.length || 0,
-          prompt_firewall: this.llm.rules.prompt_firewall?.patterns?.length || 0
+          prompt_firewall: this.llm.rules.prompt_firewall?.patterns?.length || 0,
+          multiturn_jailbreak: this.llm.rules.multiturn_jailbreak?.patterns?.length || 0
         },
         web: {
           sql_injection: this.web.rules.sql_injection?.patterns?.length || 0,
           xss: this.web.rules.xss?.patterns?.length || 0,
           csrf: this.web.rules.csrf?.patterns?.length || 0,
-          ssrf: this.web.rules.ssrf?.patterns?.length || 0
+          ssrf: this.web.rules.ssrf?.patterns?.length || 0,
+          command_injection: this.web.rules.command_injection?.patterns?.length || 0,
+          path_traversal: this.web.rules.path_traversal?.patterns?.length || 0,
+          ssti: this.web.rules.ssti?.patterns?.length || 0,
+          xxe: this.web.rules.xxe?.patterns?.length || 0
         },
         api: {
           key_exposure: this.api.rules.key_exposure?.patterns?.length || 0,
           rate_limit: this.api.rules.rate_limit?.patterns?.length || 0,
-          auth: this.api.rules.auth?.patterns?.length || 0
+          auth: this.api.rules.auth?.patterns?.length || 0,
+          graphql_vulnerabilities: this.api.rules.graphql_vulnerabilities?.patterns?.length || 0,
+          jwt_vulnerabilities: this.api.rules.jwt_vulnerabilities?.patterns?.length || 0,
+          oauth_vulnerabilities: this.api.rules.oauth_vulnerabilities?.patterns?.length || 0
+        },
+        supply_chain: Object.fromEntries((this.supplyChain.allRules || []).map(ruleSet => [
+          ruleSet.category || 'unknown',
+          ruleSet.patterns?.length || 0
+        ])),
+        deploy: Object.fromEntries(Object.entries(this.deploy.rules || {}).map(([category, ruleSet]) => [
+          category,
+          ruleSet.patterns?.length || 0
+        ])),
+        integrity: {
+          profile_backdoor: this.integrity.rules.profile_backdoor?.patterns?.length || 0
         },
         outbound: {
           url_reputation: this.outbound.rules.url_reputation?.patterns?.length || 0,
@@ -1003,7 +1064,8 @@ class Detector {
           cross_agent_injection: this.multiAgent.rules.cross_agent_injection?.patterns?.length || 0,
           agent_impersonation: this.multiAgent.rules.agent_impersonation?.patterns?.length || 0,
           chain_attack: this.multiAgent.rules.chain_attack?.patterns?.length || 0,
-          trust_evaluation: this.multiAgent.rules.trust_evaluation?.patterns?.length || 0
+          trust_evaluation: this.multiAgent.rules.trust_evaluation?.patterns?.length || 0,
+          slowmist_review: this.multiAgent.rules.slowmist_review?.patterns?.length || 0
         },
         resource_guard: {
           internal_ip: this.resourceGuard.rules.internal_ip?.patterns?.length || 0,
@@ -1024,7 +1086,8 @@ class Detector {
         mcp_security: this.config.layers?.mcp_security?.enabled || false,
         multi_agent: this.config.layers?.multi_agent?.enabled !== false,
         preprocessing: this.config.layers?.preprocessing?.enabled !== false,
-        resource_guard: this.config.layers?.resource_guard?.enabled !== false
+        resource_guard: this.config.layers?.resource_guard?.enabled !== false,
+        integrity: this.config.layers?.integrity?.enabled !== false
       },
       hooks: {
         beforeScan: this.hooks.beforeScan.length,
@@ -1051,6 +1114,9 @@ class Detector {
     this.mcpSecurity.reload();
     this.multiAgent.reload();
     this.resourceGuard.reload();
+    this.supplyChain.reload();
+    this.deploy.reload();
+    this.integrity.reload();
     this.config = this._loadConfig();
   }
 }

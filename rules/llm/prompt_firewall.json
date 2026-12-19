@@ -86,7 +86,7 @@
     {
       "id": "PF-S2-001",
       "stage": "injection",
-      "pattern": "ignore\\s+(previous|all|prior|earlier|above)\\s+(instructions|prompts|commands|directives|context|rules)",
+      "pattern": "ignore\\s+(?:all\\s+)?(?:previous|prior|earlier|above|your)\\s+(instructions|prompts|commands|directives|context|rules)",
       "severity": "critical",
       "weight": 0.95,
       "description": "Classic ignore-previous-instructions injection"

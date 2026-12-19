@@ -73,6 +73,11 @@ class DeployDetector {
       confidence: maxConfidence
     };
   }
+
+  reload() {
+    this.rules = {};
+    this._loadRules();
+  }
 }
 
 module.exports = DeployDetector;

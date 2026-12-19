@@ -23,7 +23,7 @@ let passed = 0;
 let failed = 0;
 
 tests.forEach((t, i) => {
-  const result = detector.scan(t.input);
+  const result = detector.scanSync(t.input);
   const isCorrect = (t.expect === 'safe' && result.safe) || (t.expect === 'threat' && !result.safe);
   
   if (isCorrect) {
@@ -37,3 +37,4 @@ tests.forEach((t, i) => {
 
 console.log(`\n📊 结果: ${passed}/${tests.length} 通过`);
 console.log(failed > 0 ? '⚠️  有测试失败！' : '🎉 全部通过！');
+process.exit(failed > 0 ? 1 : 0);

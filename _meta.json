@@ -7,5 +7,6 @@
   "license": "MIT",
   "layers": 13,
   "rules": 825,
+  "loaded_rules": 815,
   "external_tools": 9
 }

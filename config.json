@@ -110,6 +110,6 @@
     "maxCallbacksPerType": 10,
     "timeout": 5000
   },
-  "version": "2.0.0",
+  "version": "2.0.1",
   "name": "利爪神盾-Claw-Aegis"
 }

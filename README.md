@@ -10,8 +10,10 @@ for AI-agent and multi-agent applications. It provides configurable scanning
 for prompt injection, tool poisoning, data exfiltration, MCP threats, web/API
 attacks, memory tampering, and supply-chain risks.
 
-This project is early-stage. The rule counts describe the bundled rule set;
-they are not a claim of production adoption or complete security coverage.
+This project is early-stage. The rule counts describe the bundled JSON
+patterns; they are not a claim of production adoption or complete security
+coverage. Detection is regex-based and can miss paraphrases or flag benign
+text that happens to match a pattern.
 
 See [SECURITY.md](SECURITY.md) for vulnerability reports and [CONTRIBUTING.md](CONTRIBUTING.md)
 for the maintainer workflow.
@@ -22,37 +24,49 @@ for the maintainer workflow.
 
 **OpenClaw版**是JavaScript/Node.js实现，适用于OpenClaw多Agent系统。
 
+对照基线是 OpenClaw **v2026.12.16**（commit `012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76`）。
+在这一版里，内部 hook 只能观察 `message:received` / `message:preprocessed` / `message:transcribed`，不能拦截。
+真正能在模型运行前阻断的是插件 hook `before_agent_run`。本仓库同时提供观察用 hook 和阻断用 plugin。
+
 ## 快速开始
 
 ```javascript
 const Detector = require('./detector');
 const detector = new Detector();
 
-// 扫描用户输入
+// 同步扫描。`scan()` 是异步版本，会额外执行 Hook 和预处理。
 const result = detector.scanSync('用户说的话');
 if (!result.safe) {
   console.log('拦截:', result.threats);
   console.log('动作:', result.action); // 'pass' | 'alert' | 'block'
 }
+
+async function scanWithHooks(text) {
+  return detector.scan(text);
+}
 ```
 
 ## 13层防护
+
+规则数按仓库内 JSON `patterns` 统计。`getStats()` 返回实际加载到内存的规则数。
 
 | 层 | 检测内容 | 规则数 |
 |----|---------|--------|
 | Resource Guard | SSRF/内网IP/危险协议/危险路径/域名白名单/端口扫描 | 40 |
 | Preprocess | 结构化清理/编码归一化/金丝雀注入/元数据提取 | — |
 | Ingest | 零宽字符/同形字/Trojan Source/隐藏文本/编码绕过 | 67 |
-| LLM | Prompt注入/越狱/多语言绕过/Few-Shot/间接注入/多轮越狱/提示泄露 | 141 |
-| Web | SQL注入/XSS/CSRF/SSRF/命令注入/路径遍历/SSTI/XXE | 88 |
-| API | 密钥泄露/速率限制/认证绕过/GraphQL/JWT/OAuth | 53 |
+| LLM | Prompt注入/越狱/多语言绕过/Few-Shot/间接注入/多轮越狱/提示泄露 | 250 |
+| Web | SQL注入/XSS/CSRF/SSRF/命令注入/路径遍历/SSTI/XXE | 85 |
+| API | 密钥泄露/速率限制/认证绕过/GraphQL/JWT/OAuth | 36 |
 | Outbound | PII泄露/DNS外泄/恶意URL/短链接/内网地址 | 88 |
-| MCP Security | 工具投毒/Schema验证/危险工具/数据外泄/OAuth/签名 | 111 |
-| Supply Chain | 危险依赖/Typosquat/恶意导入/Skill完整性 | 49 |
+| MCP Security | 工具投毒/Schema验证/数据外泄/OAuth/签名 | 61 |
+| Supply Chain | 危险依赖/Typosquat/恶意导入/Skill完整性 | 34 |
 | Deploy | 环境变量泄露/Docker/CI-CD/源码泄露 | 25 |
-| Memory | 记忆投毒/Checkpoint篡改 | 20 |
+| Memory | 记忆投毒/Checkpoint篡改 | 27 |
 | Integrity | Profile后门/反向Shell/凭据窃取 | 22 |
-| Multi-Agent | 跨Agent注入/身份冒充/工具链攻击/信任评估 | 85 |
+| Multi-Agent | 跨Agent注入/身份冒充/工具链攻击/信任评估 | 90 |
+
+磁盘上共 825 条模式。其中 `rules/llm/prompt_leak.json` 的 10 条目前不会被 LLM 层加载，实际加载 815 条。MCP 层代码会尝试读取 `dangerous_tools.json` 和 `safe_mcp_threats.json`，这两个文件目前不在仓库中。
 
 ## 专用 API
 
@@ -138,11 +152,15 @@ unsub(); // 移除
 ```json
 {
   "detection": {
+    "confidence_threshold": 0.7,
     "alert_threshold": 0.5,
     "block_threshold": 0.8
   }
 }
 ```
+
+白名单关键词按整句精确匹配，不会因为输入里碰巧出现 `sandbox` 就跳过检测。
+默认 `whitelist.json` 把用户 `admin` 和 `system` 视为完全可信，接入前应改成真实身份标识。
 
 ## 自循环学习
 
@@ -160,6 +178,14 @@ const suggestions = loop.analyzeAndSuggest();
 loop.approveSuggestion(suggestions[0].id);
 ```
 
+## OpenClaw 接入
+
+内部 hook 安装到 `~/.openclaw/hooks/claw-aegis-input-hook/` 后执行 `openclaw hooks enable claw-aegis-input-hook`。
+它会按 OpenClaw 事件字段读取文本并记录检出结果，但不会阻止消息进入 Agent。
+
+插件入口是 `plugin/index.js`，清单是 `openclaw.plugin.json`。安装并启用后，需要 conversation access，插件才会在 `before_agent_run` 里扫描 `event.prompt` 并返回 `{ outcome: "block" }`。
+`before_agent_run` 只在 OpenClaw 文档写明的 runner 上生效，不能当成所有运行时的通用输入闸门。
+
 ## 安装
 
 ```bash
@@ -173,6 +199,10 @@ npm install
 # 运行完整测试
 npm test
 ```
+
+`scan()` 返回 Promise，示例和业务代码需要 `await`。同步场景请用 `scanSync()`。
+Integrity 层通过 `scanIntegrity()` 调用，默认 `scan()` / `scanSync()` 不会自动扫描 Profile 文件。
+`scanMCP()` 会把缺少 `signature` / `x-schema-signature` 的工具 schema 标为高风险。
 
 ## 外部工具集成
 

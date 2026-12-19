@@ -14,13 +14,23 @@
     "url": "https://github.com/pr7426/claw-aegis/issues"
   },
   "homepage": "https://github.com/pr7426/claw-aegis#readme",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "node test/test_v200.js && node test/test_rule_loading.js && node test/test_self_loop.js && node test/test_p0_gaps.js && node test/phase4b-test.js && node test/test_enterprise.js"
+    "test": "node test/test_v200.js && node test/test_rule_loading.js && node test/test_self_loop.js && node test/test_p0_gaps.js && node test/phase4b-test.js && node test/test_enterprise.js && node test/test_regressions.js && node test/test_openclaw_compat.js && node nl-shield/test.js && node examples/test.js && node examples/full-test.js"
   },
   "openclaw": {
     "hooks": [
       "./hook"
-    ]
+    ],
+    "extensions": [
+      "./plugin/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.16",
+      "minGatewayVersion": "2026.12.16"
+    }
   },
   "keywords": [
     "ai",

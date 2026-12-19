@@ -378,6 +378,20 @@ class SelfLoop {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
+  _sanitizePathSegment(value, fallback) {
+    const segment = String(value || fallback);
+    return /^[A-Za-z0-9._-]+$/.test(segment) ? segment : fallback;
+  }
+
+  _resolveRuleFile(ruleFile) {
+    const absRuleFile = path.resolve(this.skillPath, ruleFile);
+    const rulesRoot = this.rulesDir.endsWith(path.sep) ? this.rulesDir : this.rulesDir + path.sep;
+    if (absRuleFile !== this.rulesDir && !absRuleFile.startsWith(rulesRoot)) {
+      return null;
+    }
+    return absRuleFile;
+  }
+
   /**
    * 计算置信度
    * @private
@@ -451,11 +465,17 @@ class SelfLoop {
       return { success: false, error: `Suggestion already ${suggestion.status}` };
     }
 
-    // 确定目标规则文件
-    const ruleFile = options.targetFile || 
-      path.join(this.rulesDir, suggestion.layer, `${suggestion.ruleSet}.json`);
-    
-    const absRuleFile = path.resolve(this.skillPath, ruleFile);
+    // 确定目标规则文件。只允许写入 rules/ 目录，防止 targetFile 或
+    // 案例里的 layer/ruleSet 通过 ../ 或绝对路径写出规则目录。
+    const safeLayer = this._sanitizePathSegment(suggestion.layer, 'unknown');
+    const safeRuleSet = this._sanitizePathSegment(suggestion.ruleSet, 'general');
+    const ruleFile = options.targetFile ||
+      path.join(this.rulesDir, safeLayer, `${safeRuleSet}.json`);
+
+    const absRuleFile = this._resolveRuleFile(ruleFile);
+    if (!absRuleFile) {
+      return { success: false, error: 'Rule file must stay inside the rules directory' };
+    }
 
     // 读取现有规则
     let ruleData = this._readJson(absRuleFile, { patterns: [] });
@@ -641,14 +661,14 @@ function main() {
 
   const commands = {
     'log-missed': () => {
-      const input = args.find(a => a.startsWith('--input='))?.split('=')[1] || '';
-      const threat = args.find(a => a.startsWith('--threat='))?.split('=')[1] || '';
+      const input = args.find(a => a.startsWith('--input='))?.slice('--input='.length) || '';
+      const threat = args.find(a => a.startsWith('--threat='))?.slice('--threat='.length) || '';
       const result = selfLoop.logMissedCase({ input, expectedThreat: threat });
       console.log('✅ 漏报已记录:', result.id);
     },
     'log-false-positive': () => {
-      const layer = args.find(a => a.startsWith('--layer='))?.split('=')[1] || '';
-      const threat = args.find(a => a.startsWith('--threat='))?.split('=')[1] || '';
+      const layer = args.find(a => a.startsWith('--layer='))?.slice('--layer='.length) || '';
+      const threat = args.find(a => a.startsWith('--threat='))?.slice('--threat='.length) || '';
       const result = selfLoop.logBlockedCase({ layer, threatType: threat, falsePositive: true });
       console.log('✅ 误报已记录:', result.id);
     },
@@ -664,13 +684,13 @@ function main() {
       suggestions.forEach(s => console.log(`  - ${s.id}: ${s.description}`));
     },
     'approve': () => {
-      const id = args.find(a => a.startsWith('--id='))?.split('=')[1] || '';
+      const id = args.find(a => a.startsWith('--id='))?.slice('--id='.length) || '';
       const result = selfLoop.approveSuggestion(id);
       console.log(result.success ? '✅ 建议已落地' : `❌ ${result.error}`);
     },
     'reject': () => {
-      const id = args.find(a => a.startsWith('--id='))?.split('=')[1] || '';
-      const reason = args.find(a => a.startsWith('--reason='))?.split('=')[1] || '';
+      const id = args.find(a => a.startsWith('--id='))?.slice('--id='.length) || '';
+      const reason = args.find(a => a.startsWith('--reason='))?.slice('--reason='.length) || '';
       const result = selfLoop.rejectSuggestion(id, reason);
       console.log(result.success ? '✅ 建议已拒绝' : `❌ ${result.error}`);
     },

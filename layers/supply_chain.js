@@ -76,6 +76,12 @@ class SupplyChainDetector {
       confidence: maxConfidence
     };
   }
+
+  reload() {
+    this.rules = {};
+    this.allRules = [];
+    this._loadRules();
+  }
 }
 
 module.exports = SupplyChainDetector;

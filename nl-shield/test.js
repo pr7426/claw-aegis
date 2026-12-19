@@ -99,3 +99,4 @@ test('@bot讨论安全话题（放行）',
 // 统计
 console.log(`\n=== 结果: ${pass}/${pass+fail} 通过 ===`);
 console.log('统计:', shield.getStats());
+process.exit(fail > 0 ? 1 : 0);

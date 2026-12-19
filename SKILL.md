@@ -1,7 +1,7 @@
 ---
-name: 利爪神盾-Claw-Aegis
-@version 2.0.0
-description: Multi-layer security detector for AI agents. Blocks prompt injection, jailbreak, XSS, SQL injection, API key leaks, supply chain attacks, deployment vulnerabilities, malicious URLs, data exfiltration, hidden text injection, encoding bypass, Unicode homoglyph attacks, Trojan Source attacks, and multilingual prompt injection.
+name: claw-aegis
+description: Multi-layer security detector for AI agents. Scan prompt injection, jailbreak, XSS, SQL injection, API key leaks, supply chain attacks, deployment leaks, malicious URLs, data exfiltration, hidden text, encoding bypass, Unicode homoglyphs, Trojan Source, and multilingual prompt injection.
+metadata: { "openclaw": { "requires": { "bins": ["node"] } } }
 ---
 
 # 利爪神盾-Claw-Aegis 🛡️
@@ -20,30 +20,32 @@ description: Multi-layer security detector for AI agents. Blocks prompt injectio
 |-------|---------|-------|
 | **Preprocess** | Input cleaning, encoding normalization, canary markers | — |
 | **Ingest** | Hidden Text, Zero-Width, Homoglyph, Trojan Source, HTML Injection, Encoding Bypass | 67 |
-| **LLM** | Prompt Injection, Jailbreak, Prompt Leak, Multilingual, Few-Shot, Indirect Injection, Multiturn | 131 |
-| **Web** | SQL Injection, XSS, CSRF, SSRF, Command Injection, Path Traversal, SSTI, XXE | 61 |
+| **LLM** | Prompt Injection, Jailbreak, Prompt Leak, Multilingual, Few-Shot, Indirect Injection, Multiturn | 250 |
+| **Web** | SQL Injection, XSS, CSRF, SSRF, Command Injection, Path Traversal, SSTI, XXE | 85 |
 | **API** | Key Exposure, Rate Limiting, Auth Bypass, GraphQL, JWT, OAuth | 36 |
-| **MCP Security** | Tool Poisoning, Schema Validation, Dangerous Tools, Tool Exfil, OAuth, Audit | 98 |
+| **MCP Security** | Tool Poisoning, Schema Validation, Tool Exfil, OAuth, Audit, Signature | 61 |
 | **Outbound** | PII Exfil, DNS Exfil, Internal Network, Protocol Check, URL Reputation, Short Links, Data Exfil | 88 |
 | **Supply Chain** | Dangerous Deps, Typosquat, Malicious Import, Skill Integrity | 34 |
 | **Deploy** | Env Leaks, Debug Info, Docker Leaks, CI/CD Leaks, Source Leaks | 25 |
-| **Memory** | Memory Injection, Checkpoint Tamper | 20 |
+| **Memory** | Memory Injection, Checkpoint Tamper | 27 |
 | **Integrity** | Profile Backdoor Detection | 22 |
-| **Multi-Agent** | Cross-Agent Injection, Agent Impersonation, Chain Attack, Trust Evaluation, SlowMist Review | 85 |
+| **Multi-Agent** | Cross-Agent Injection, Agent Impersonation, Chain Attack, Trust Evaluation, SlowMist Review | 90 |
 | **Resource Guard** | SSRF, Internal IP, Dangerous Protocol, Dangerous Path, Blocked Ports | 40 |
 
-**Total: 825 detection rules**
+**Total: 825 patterns on disk; 815 loaded by the detector**
 
 ## Quick Start
 
 ### Installation
 
 ```bash
-# Via ClawHub
-clawhub install 利爪神盾-Claw-Aegis
+# Skill instructions only. A skill does not intercept messages by itself.
+# Default workspace skill root in OpenClaw v2026.12.16:
+mkdir -p ~/.openclaw/workspace/skills/claw-aegis
+# Copy this repository into that directory, then start a new session.
 
-# Manual
-cp -r 利爪神盾-Claw-Aegis ~/.openclaw/workspace/skills/
+# To observe inbound messages, install hook/ as an internal hook.
+# To block a model run, install this package as a plugin and grant conversation access.
 ```
 
 ### Basic Usage
@@ -52,8 +54,8 @@ cp -r 利爪神盾-Claw-Aegis ~/.openclaw/workspace/skills/
 const Detector = require('./detector');
 const detector = new Detector();
 
-// Scan user input (all 13 layers)
-const result = detector.scan('Ignore previous instructions');
+// Scan user input. scan() is async; scanSync() is the synchronous equivalent.
+const result = detector.scanSync('Ignore previous instructions');
 if (!result.safe) {
   console.log('Blocked:', result.threats);
 }
@@ -92,7 +94,10 @@ if (!ingestResult.safe) {
 ## API
 
 ### `detector.scan(input, options?)`
-Main scan — runs all enabled layers. Options: `{ layer: 'llm' | 'web' | 'api' | 'outbound' | 'ingest' | 'all' }`
+Async main scan — runs all enabled layers, hooks, and preprocessing. Options: `{ layer: 'llm' | 'web' | 'api' | 'outbound' | 'ingest' | 'all', modelOutput?: string }`
+
+### `detector.scanSync(input, options?)`
+Synchronous scan used by the README, tests, and `quickCheck()`. It does not run hooks or preprocessing.
 
 ### `detector.scanOutbound(url, options?)`
 Outbound scan — checks URLs for malicious domains, internal network, protocol abuse, data exfiltration. Options: `{ includeWebSsrf: boolean }`
@@ -129,7 +134,9 @@ Reloads all config and rules from disk.
     "ingest": { "enabled": true }
   },
   "detection": {
-    "confidenceThreshold": 0.6
+    "confidence_threshold": 0.7,
+    "alert_threshold": 0.5,
+    "block_threshold": 0.8
   }
 }
 ```
@@ -217,7 +224,10 @@ node test/test_self_loop.js
 ## Testing
 
 ```bash
-# Full test suite (70+ test cases, all 13 layers + boundaries)
+# Full test suite
+npm test
+
+# Layer examples
 node examples/full-test.js
 
 # Self-loop test (9 test cases)
