@@ -1,7 +1,7 @@
 ---
 name: 利爪神盾-Claw-Aegis-input-hook
 description: "Intercepts all user input and blocks malicious content before it reaches the AI agent"
-homepage: https://github.com/openclaw/利爪神盾-Claw-Aegis
+homepage: https://github.com/pr7426/claw-aegis
 metadata:
   openclaw:
     emoji: "🛡️"
@@ -41,7 +41,11 @@ Edit `config.json` in the skill directory:
 ```json
 {
   "enabled": true,
-  "confidenceThreshold": 0.6,
+  "detection": {
+    "confidence_threshold": 0.7,
+    "alert_threshold": 0.5,
+    "block_threshold": 0.8
+  },
   "layers": {
     "llm": { "enabled": true },
     "web": { "enabled": true },
@@ -51,6 +55,8 @@ Edit `config.json` in the skill directory:
   }
 }
 ```
+
+If the detector fails to load, the hook blocks the input instead of allowing it through.
 
 ## Detection Layers
 

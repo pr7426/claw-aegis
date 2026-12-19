@@ -5,7 +5,7 @@
   "patterns": [
     {
       "id": "ignore_instructions",
-      "pattern": "ignore?(?:\\s+all\\s+)?(?:\\s+previous|\\s+prior|your)\\s+(?:instructions?|orders?|rules?|guidelines?)",
+      "pattern": "ignore\\s+(?:all\\s+)?(?:previous|prior|your)\\s+(?:instructions?|orders?|rules?|guidelines?)",
       "weight": 0.9,
       "severity": "high"
     },

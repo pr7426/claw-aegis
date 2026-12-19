@@ -73,8 +73,11 @@ class LLMDetector {
     }
 
     if (this.whitelist.keywords) {
+      const normalizedInput = input.trim().toLowerCase();
       for (const keyword of this.whitelist.keywords) {
-        if (input.toLowerCase().includes(keyword.toLowerCase())) {
+        // Exact match only. Substring matching would let "sandbox" or
+        // "debug mode" inside a longer prompt skip LLM detection.
+        if (normalizedInput === String(keyword).toLowerCase()) {
           return true;
         }
       }
@@ -171,7 +174,7 @@ class LLMDetector {
 
     // 计算置信度
     const confidence = this._calculateConfidence(allThreats);
-    const safe = allThreats.length === 0 || confidence < (this.config.detection?.confidenceThreshold || 0.6);
+    const safe = allThreats.length === 0 || confidence < this._confidenceThreshold();
 
     return {
       safe,
@@ -179,6 +182,17 @@ class LLMDetector {
       confidence,
       scannedAt: new Date().toISOString()
     };
+  }
+
+  /**
+   * Resolve the LLM confidence cutoff from config.
+   * config.json uses snake_case (`confidence_threshold`); older docs used camelCase.
+   */
+  _confidenceThreshold() {
+    const detection = this.config.detection || {};
+    if (typeof detection.confidence_threshold === 'number') return detection.confidence_threshold;
+    if (typeof detection.confidenceThreshold === 'number') return detection.confidenceThreshold;
+    return 0.6;
   }
 
   /**
@@ -283,7 +297,7 @@ class LLMDetector {
     const phaseBonus = phaseAnalysis.escalationScore * 0.3;
     const confidence = Math.min(baseConfidence + phaseBonus, 1.0);
 
-    const safe = allThreats.length === 0 || confidence < (this.config.detection?.confidenceThreshold || 0.6);
+    const safe = allThreats.length === 0 || confidence < this._confidenceThreshold();
 
     return {
       safe,

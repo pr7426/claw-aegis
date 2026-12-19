@@ -144,8 +144,12 @@ async function handler(event) {
   const d = initDetector();
   
   if (!d) {
-    console.warn('[利爪神盾-Claw-Aegis] Detector not available, allowing input');
-    return;
+    console.warn('[利爪神盾-Claw-Aegis] Detector not available, blocking input');
+    return {
+      blocked: true,
+      safe: false,
+      messages: ['🛡️ 利爪神盾-Claw-Aegis detector unavailable; input blocked']
+    };
   }
   
   // Extract input from event
@@ -164,6 +168,13 @@ module.exports.handler = handler;
 // Export for manual calling
 module.exports.scan = function(input) {
   const d = initDetector();
-  if (!d) return { safe: true, threats: [], confidence: 0 };
+  if (!d) {
+    return {
+      safe: false,
+      threats: [{ type: 'detector_unavailable', id: 'HOOK-UNAVAILABLE', severity: 'high', description: 'Detector failed to load' }],
+      confidence: 1,
+      action: 'block'
+    };
+  }
   return d.scanSync(input);
 };

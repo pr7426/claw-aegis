@@ -19,8 +19,6 @@ class Logger {
       error: 3
     };
     this.level = options.level || 'info';
-    
-    this._ensureLogDir();
   }
 
   _ensureLogDir() {
@@ -52,6 +50,7 @@ class Logger {
 
     // 文件输出
     try {
+      this._ensureLogDir();
       const filePath = this._getFullPath();
       
       // 检查文件大小

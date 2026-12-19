@@ -34,7 +34,7 @@ function ask() {
       return;
     }
 
-    const result = detector.scan(input);
+    const result = detector.scanSync(input);
     
     console.log('\n--- 检测结果 ---');
     console.log(`🔒 安全: ${result.safe ? '✅ 是' : '❌ 否'}`);
