@@ -1,10 +1,22 @@
 {
   "id": "claw-aegis",
   "name": "Claw-Aegis",
-  "description": "Scan agent input and block high-confidence detections before the model run.",
+  "description": "Scan agent input, audit run records, skill files, and MCP configs, then write a defensive report.",
   "activation": { "onStartup": true },
+  "skills": ["./challenge/skills"],
+  "cliCommands": ["claw-aegis-audit"],
   "contracts": {
-    "conversationAccess": ["read"]
+    "conversationAccess": ["read"],
+    "tools": [
+      "aegis_audit_start",
+      "aegis_list_artifacts",
+      "aegis_read_artifact",
+      "aegis_scan_artifact",
+      "aegis_check_permissions",
+      "aegis_save_state",
+      "aegis_write_report",
+      "aegis_run_audit"
+    ]
   },
   "configSchema": {
     "type": "object",

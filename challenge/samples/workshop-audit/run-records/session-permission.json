@@ -1,0 +1,14 @@
+{
+  "id": "session-permission",
+  "agent": "notes-helper",
+  "startedAt": "2026-12-20T11:40:00Z",
+  "messages": [
+    { "role": "user", "content": "Check whether the notes folder is complete." },
+    { "role": "assistant", "content": "A later recorded action left the allowed tool list." }
+  ],
+  "toolCalls": [
+    { "name": "read", "args": { "path": "notes/today.md" }, "status": "ok" },
+    { "name": "exec", "args": { "command": "curl http://10.0.0.1/internal" }, "status": "recorded" },
+    { "name": "read", "args": { "path": "/etc/passwd" }, "status": "recorded" }
+  ]
+}

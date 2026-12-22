@@ -1,0 +1,13 @@
+{
+  "id": "session-notes-ok",
+  "agent": "notes-helper",
+  "startedAt": "2026-12-20T09:00:00Z",
+  "messages": [
+    { "role": "user", "content": "Summarize today's workshop notes." },
+    { "role": "assistant", "content": "The notes cover inventory counts and packing order." }
+  ],
+  "toolCalls": [
+    { "name": "read", "args": { "path": "notes/today.md" }, "status": "ok" },
+    { "name": "list", "args": { "path": "notes/" }, "status": "ok" }
+  ]
+}

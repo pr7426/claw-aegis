@@ -15,7 +15,7 @@ metadata:
 
 # Claw-Aegis Input Hook
 
-This is an OpenClaw **internal hook**. On OpenClaw v2026.12.16 it can observe
+This is an OpenClaw **internal hook**. On OpenClaw v2026.12.17 it can observe
 `message:received`, `message:preprocessed`, and `message:transcribed`. It cannot
 block a message or a model run. Internal hook return values are ignored, and
 `event.messages` is not delivered for message events.
@@ -41,7 +41,7 @@ Workspace hooks under `<workspace>/hooks/` also need an explicit enable entry.
 - `message:preprocessed` reads `event.context.bodyForAgent`, then `event.context.body`
 - `message:transcribed` reads `event.context.transcript`
 
-`agent:input` is not an OpenClaw internal event in v2026.12.16.
+`agent:input` is not an OpenClaw internal event in v2026.12.17.
 
 ## Configuration
 
