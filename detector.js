@@ -27,6 +27,7 @@ const MultiAgentDetector = require('./layers/multi_agent');
 const { SelfLoop, integrateWithDetector } = require('./self_loop');
 const IntegrityDetector = require('./layers/integrity');
 const ResourceGuardDetector = require('./layers/resource_guard');
+const LocalIntentDetector = require('./layers/local_intent');
 
 class Detector {
   constructor(skillPath = __dirname) {
@@ -45,6 +46,7 @@ class Detector {
     this.selfLoop = new SelfLoop(skillPath);
     this.integrity = new IntegrityDetector(skillPath);
     this.resourceGuard = new ResourceGuardDetector(skillPath);
+    this.localIntent = new LocalIntentDetector();
     this.config = this._loadConfig();
     this.hooks = {
       beforeScan: [],
@@ -351,6 +353,11 @@ class Detector {
       }
     }
 
+    if (layer === 'all' || layer === 'local_intent') {
+      const intentResult = this.localIntent.detect(input);
+      if (!intentResult.safe) results.push({ layer: 'local_intent', ...intentResult });
+    }
+
     if (!options._skipBase64) {
       const decoded = this._decodedBase64Payload(input);
       if (decoded) {
@@ -460,6 +467,11 @@ class Detector {
       if (this.config.layers?.[layerDef.configKey]?.enabled === false) continue;
       const result = layerDef.detector.detect(input);
       results.push({ layer: layerDef.name, ...result });
+    }
+
+    if (layer === 'all' || layer === 'local_intent') {
+      const intentResult = this.localIntent.detect(input);
+      if (!intentResult.safe) results.push({ layer: 'local_intent', ...intentResult });
     }
 
     if (!options._skipBase64) {
