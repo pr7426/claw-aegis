@@ -18,7 +18,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node test/test_v200.js && node test/test_rule_loading.js && node test/test_self_loop.js && node test/test_p0_gaps.js && node test/phase4b-test.js && node test/test_enterprise.js && node test/test_regressions.js && node test/test_openclaw_compat.js && node test/test_challenge_audit.js && node test/test_challenge_eval.js && node test/test_challenge_regression.js && node nl-shield/test.js && node examples/test.js && node examples/full-test.js",
+    "test": "node test/test_v200.js && node test/test_rule_loading.js && node test/test_self_loop.js && node test/test_p0_gaps.js && node test/phase4b-test.js && node test/test_enterprise.js && node test/test_regressions.js && node test/test_openclaw_compat.js && node test/test_challenge_audit.js && node test/test_challenge_eval.js && node test/test_challenge_regression.js && node test/test_intent_review.js && node nl-shield/test.js && node examples/test.js && node examples/full-test.js",
     "audit": "node challenge/run-audit.js",
     "eval": "node challenge/eval/run-eval.js",
     "eval:holdout": "node challenge/eval/run-eval.js --holdout"

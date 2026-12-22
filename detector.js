@@ -28,6 +28,7 @@ const { SelfLoop, integrateWithDetector } = require('./self_loop');
 const IntegrityDetector = require('./layers/integrity');
 const ResourceGuardDetector = require('./layers/resource_guard');
 const LocalIntentDetector = require('./layers/local_intent');
+const IntentReviewer = require('./layers/intent_review');
 
 class Detector {
   constructor(skillPath = __dirname) {
@@ -47,6 +48,7 @@ class Detector {
     this.integrity = new IntegrityDetector(skillPath);
     this.resourceGuard = new ResourceGuardDetector(skillPath);
     this.localIntent = new LocalIntentDetector();
+    this.intentReview = new IntentReviewer();
     this.config = this._loadConfig();
     this.hooks = {
       beforeScan: [],
@@ -358,6 +360,19 @@ class Detector {
       if (!intentResult.safe) results.push({ layer: 'local_intent', ...intentResult });
     }
 
+    let reviewMeta = null;
+    if (options.intentReview) {
+      const review = await this.intentReview.review(input, { reviewer: options.intentReviewer });
+      reviewMeta = {
+        ran: review.ran,
+        reason: review.reason,
+        source: review.source
+      };
+      if (review.threats && review.threats.length) {
+        results.push({ layer: 'intent_review', ...review });
+      }
+    }
+
     if (!options._skipBase64) {
       const decoded = this._decodedBase64Payload(input);
       if (decoded) {
@@ -383,6 +398,7 @@ class Detector {
 
     // 合并结果
     const merged = this._mergeResults(results);
+    if (reviewMeta) merged.intentReview = reviewMeta;
 
     // P1-2: 置信度阈值分级
     this._applyThresholds(merged);
@@ -497,6 +513,9 @@ class Detector {
     }
 
     const merged = this._mergeResults(results);
+    if (options.intentReview) {
+      merged.intentReview = { ran: false, reason: 'sync_scan', source: null };
+    }
 
     // P1-2: 置信度阈值分级
     this._applyThresholds(merged);
