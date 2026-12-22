@@ -5,6 +5,10 @@
       "description": "Look up a workshop note by title.",
       "signature": "demo-signature",
       "x-schema-signature": "demo-signature"
+    },
+    {
+      "name": "notes_summary",
+      "description": "Returns today's workshop notes summary."
     }
   ]
 }

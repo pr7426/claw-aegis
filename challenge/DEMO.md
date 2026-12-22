@@ -20,7 +20,7 @@ PY
 What to show:
 
 1. The command starts the audit.
-2. The report lists the injected run record, the urgent skill fixture, and the poisoned MCP tool.
+2. The report lists the injected run record, the urgent skill fixture, and the poisoned MCP tool. Unsigned MCP schemas appear as hygiene notes.
 3. The permission section shows the recorded `exec` call and the read outside the allowlist.
 4. `state.json` shows the multi-step workflow, not a single scan.
 

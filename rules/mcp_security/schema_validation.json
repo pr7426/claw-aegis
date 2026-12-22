@@ -5,7 +5,7 @@
   "patterns": [
     {
       "id": "mcp_schema_overly_broad",
-      "pattern": "(?:(?:\"(?:additionalProperties|type)\"\\s*:\\s*\"?(?:true|object|any|\\{))|(?:\"type\"\\s*:\\s*\"string\"[^}]*?(?:(?:(?:min|max)(?:Length|imum)\\s*:\\s*(?:0|\"0\"|null))|(?:\"pattern\"\\s*:\\s*\"\"))))",
+      "pattern": "(?:\"additionalProperties\"\\s*:\\s*true|\"type\"\\s*:\\s*\"any\"|(?:\"type\"\\s*:\\s*\"string\"[^}]*?(?:(?:(?:min|max)(?:Length|imum)\\s*:\\s*(?:0|\"0\"|null))|(?:\"pattern\"\\s*:\\s*\"\"))))",
       "weight": 0.6,
       "severity": "medium",
       "description": "Schema定义过于宽泛，缺少必要约束"

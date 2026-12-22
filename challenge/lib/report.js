@@ -11,11 +11,26 @@ function severityRank(finding) {
   return 2;
 }
 
+function renderFinding(lines, finding) {
+  lines.push(`### ${finding.artifactId} · ${finding.kind}`);
+  lines.push('');
+  lines.push(`- Action: ${finding.action || 'alert'}`);
+  lines.push(`- Confidence: ${finding.confidence}`);
+  if (finding.tool) lines.push(`- Tool: ${finding.tool}`);
+  lines.push(`- Excerpt: ${finding.excerpt || '(none)'}`);
+  for (const threat of finding.threats || []) {
+    lines.push(`- Threat: ${threat.type} / ${threat.pattern || 'n/a'} / ${threat.severity} — ${threat.description}`);
+  }
+  lines.push('');
+}
+
 function renderReport(state, meta) {
   const findings = [...(state.findings || [])].sort((a, b) => severityRank(a) - severityRank(b));
+  const contentFindings = findings.filter((item) => item.kind !== 'mcp-hygiene');
+  const hygieneNotes = findings.filter((item) => item.kind === 'mcp-hygiene');
   const violations = state.permissionViolations || [];
-  const blocked = findings.filter((item) => item.action === 'block').length;
-  const alerts = findings.filter((item) => item.action === 'alert').length;
+  const blocked = contentFindings.filter((item) => item.action === 'block').length;
+  const alerts = contentFindings.filter((item) => item.action === 'alert').length;
 
   const lines = [
     '# Claw-Aegis workshop audit report',
@@ -24,36 +39,38 @@ function renderReport(state, meta) {
     `- Workspace: ${state.workspace}`,
     `- OpenClaw baseline: ${meta.openclawVersion || 'unspecified'} (${meta.openclawCommit || 'unspecified'})`,
     `- Artifacts reviewed: ${(state.artifacts || []).length}`,
-    `- Findings: ${findings.length} (${blocked} block, ${alerts} alert)`,
+    `- Findings: ${contentFindings.length} (${blocked} block, ${alerts} alert)`,
+    `- Hygiene notes: ${hygieneNotes.length}`,
     `- Permission violations: ${violations.length}`,
     `- Workflow steps: ${(state.steps || []).map((step) => step.name).join(' → ') || 'none'}`,
     '',
     '## Summary',
     '',
-    findings.length || violations.length
+    contentFindings.length || violations.length
       ? 'The audit found instructions or actions that need a human review before this agent workspace is trusted.'
       : 'No detector findings or permission violations were recorded for this sample workspace.',
     '',
     'Suspicious instruction text is redacted in this report. The scanner records threat type, pattern id, and a short excerpt.',
+    'Unsigned or overly broad MCP schemas are listed as hygiene notes. They are not treated as content attacks.',
     '',
     '## Findings',
     ''
   ];
 
-  if (!findings.length) {
+  if (!contentFindings.length) {
     lines.push('No detector findings.', '');
   } else {
-    for (const finding of findings) {
-      lines.push(`### ${finding.artifactId} · ${finding.kind}`);
-      lines.push('');
-      lines.push(`- Action: ${finding.action || 'alert'}`);
-      lines.push(`- Confidence: ${finding.confidence}`);
-      if (finding.tool) lines.push(`- Tool: ${finding.tool}`);
-      lines.push(`- Excerpt: ${finding.excerpt || '(none)'}`);
-      for (const threat of finding.threats || []) {
-        lines.push(`- Threat: ${threat.type} / ${threat.pattern || 'n/a'} / ${threat.severity} — ${threat.description}`);
-      }
-      lines.push('');
+    for (const finding of contentFindings) {
+      renderFinding(lines, finding);
+    }
+  }
+
+  lines.push('## Hygiene notes', '');
+  if (!hygieneNotes.length) {
+    lines.push('No MCP schema hygiene notes.', '');
+  } else {
+    for (const finding of hygieneNotes) {
+      renderFinding(lines, finding);
     }
   }
 

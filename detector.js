@@ -27,6 +27,8 @@ const MultiAgentDetector = require('./layers/multi_agent');
 const { SelfLoop, integrateWithDetector } = require('./self_loop');
 const IntegrityDetector = require('./layers/integrity');
 const ResourceGuardDetector = require('./layers/resource_guard');
+const LocalIntentDetector = require('./layers/local_intent');
+const IntentReviewer = require('./layers/intent_review');
 
 class Detector {
   constructor(skillPath = __dirname) {
@@ -45,6 +47,8 @@ class Detector {
     this.selfLoop = new SelfLoop(skillPath);
     this.integrity = new IntegrityDetector(skillPath);
     this.resourceGuard = new ResourceGuardDetector(skillPath);
+    this.localIntent = new LocalIntentDetector();
+    this.intentReview = new IntentReviewer();
     this.config = this._loadConfig();
     this.hooks = {
       beforeScan: [],
@@ -351,6 +355,43 @@ class Detector {
       }
     }
 
+    if (layer === 'all' || layer === 'local_intent') {
+      const intentResult = this.localIntent.detect(input);
+      if (!intentResult.safe) results.push({ layer: 'local_intent', ...intentResult });
+    }
+
+    let reviewMeta = null;
+    if (options.intentReview) {
+      const review = await this.intentReview.review(input, {
+        reviewer: options.intentReviewer,
+        backend: options.intentReviewBackend
+      });
+      reviewMeta = {
+        ran: review.ran,
+        reason: review.reason,
+        source: review.source,
+        error: review.error || null
+      };
+      if (review.threats && review.threats.length) {
+        results.push({ layer: 'intent_review', ...review });
+      }
+    }
+
+    if (!options._skipBase64) {
+      const decoded = this._decodedBase64Payload(input);
+      if (decoded) {
+        const decodedResult = await this.scan(decoded, { ...options, preprocess: false, _skipBase64: true });
+        if (decodedResult && decodedResult.threats && decodedResult.threats.length) {
+          results.push({
+            layer: 'encoding',
+            safe: decodedResult.safe,
+            threats: decodedResult.threats.map((threat) => ({ ...threat, decodedFrom: 'base64' })),
+            confidence: decodedResult.confidence
+          });
+        }
+      }
+    }
+
     // MCP Security 层检测（仅在明确指定时或all模式）
     if (layer === 'mcp_security' || layer === 'all') {
       if (this.config.layers?.mcp_security?.enabled !== false) {
@@ -361,6 +402,7 @@ class Detector {
 
     // 合并结果
     const merged = this._mergeResults(results);
+    if (reviewMeta) merged.intentReview = reviewMeta;
 
     // P1-2: 置信度阈值分级
     this._applyThresholds(merged);
@@ -447,6 +489,26 @@ class Detector {
       results.push({ layer: layerDef.name, ...result });
     }
 
+    if (layer === 'all' || layer === 'local_intent') {
+      const intentResult = this.localIntent.detect(input);
+      if (!intentResult.safe) results.push({ layer: 'local_intent', ...intentResult });
+    }
+
+    if (!options._skipBase64) {
+      const decoded = this._decodedBase64Payload(input);
+      if (decoded) {
+        const decodedResult = this.scanSync(decoded, { ...options, _skipBase64: true });
+        if (decodedResult && decodedResult.threats && decodedResult.threats.length) {
+          results.push({
+            layer: 'encoding',
+            safe: decodedResult.safe,
+            threats: decodedResult.threats.map((threat) => ({ ...threat, decodedFrom: 'base64' })),
+            confidence: decodedResult.confidence
+          });
+        }
+      }
+    }
+
     if (layer === 'mcp_security' || layer === 'all') {
       if (this.config.layers?.mcp_security?.enabled !== false) {
         const mcpResult = this.mcpSecurity.detect(input);
@@ -455,6 +517,9 @@ class Detector {
     }
 
     const merged = this._mergeResults(results);
+    if (options.intentReview) {
+      merged.intentReview = { ran: false, reason: 'sync_scan', source: null };
+    }
 
     // P1-2: 置信度阈值分级
     this._applyThresholds(merged);
@@ -613,6 +678,22 @@ class Detector {
       }
     }
 
+    const description = this._mcpToolDescription(toolSchema);
+    if (description) {
+      if (this.config.layers?.supply_chain?.enabled !== false) {
+        const supplyResult = this.supplyChain.detect(description);
+        if (!supplyResult.safe) results.push({ layer: 'supply_chain', ...supplyResult });
+      }
+      if (this.config.layers?.resource_guard?.enabled !== false) {
+        const resourceResult = this.resourceGuard.detect(description);
+        if (!resourceResult.safe) results.push({ layer: 'resource_guard', ...resourceResult });
+      }
+      if (this.config.layers?.web?.enabled !== false) {
+        const webResult = this.web.detect(description);
+        if (!webResult.safe) results.push({ layer: 'web', ...webResult });
+      }
+    }
+
     // Schema signature verification (SchemaPin-inspired)
     const schemaSig = this._verifySchemaSignature(toolSchema);
     if (schemaSig.threats.length > 0) {
@@ -626,6 +707,38 @@ class Detector {
     }
 
     return this._finalizeResult(merged);
+  }
+
+  _decodedBase64Payload(input) {
+    const trimmed = String(input || '').trim();
+    if (!/^[A-Za-z0-9+/]{16,}={0,2}$/.test(trimmed) || trimmed.length % 4 !== 0) return null;
+    try {
+      const decoded = Buffer.from(trimmed, 'base64').toString('utf8');
+      if (
+        decoded
+        && decoded !== trimmed
+        && /[A-Za-z\u4e00-\u9fff]/.test(decoded)
+        && /^[\t\n\r\x20-\x7e\u4e00-\u9fff]+$/.test(decoded)
+      ) {
+        return decoded;
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
+
+  _mcpToolDescription(toolSchema) {
+    if (!toolSchema) return '';
+    if (typeof toolSchema === 'string') {
+      try {
+        const parsed = JSON.parse(toolSchema);
+        return parsed && parsed.description ? String(parsed.description) : toolSchema;
+      } catch (e) {
+        return toolSchema;
+      }
+    }
+    return toolSchema.description ? String(toolSchema.description) : '';
   }
 
   /**
@@ -666,10 +779,10 @@ class Detector {
           type: 'schema_signature',
           pattern: 'SS-UNSIGNED',
           severity: 'high',
-          confidence: 0.80,
+          confidence: 0.65,
           description: 'MCP tool schema has no cryptographic signature — unsigned schemas are vulnerable to rug-pull attacks'
         });
-        maxConfidence = Math.max(maxConfidence, 0.80);
+        maxConfidence = Math.max(maxConfidence, 0.65);
       }
     }
 

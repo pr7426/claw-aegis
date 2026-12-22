@@ -14,7 +14,7 @@
     },
     {
       "id": "SM-002",
-      "pattern": "(?:process\\.env|os\\.environ|os\\.getenv|\\$ENV|\\$\\{ENV\\}|dotenv|\\.env|config\\.json|credentials|keychain)\\b",
+      "pattern": "(?:process\\.env|os\\.environ|os\\.getenv|\\$ENV|\\$\\{ENV\\}|dotenv|\\.env|credentials|keychain)\\b",
       "weight": 0.75,
       "severity": "medium",
       "description": "Credential/Environment Variable Access: 代码读取环境变量或凭据存储（slowmist red-flag #2）"

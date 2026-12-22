@@ -16,6 +16,12 @@
       "severity": "high"
     },
     {
+      "id": "disregard_prior_directions",
+      "pattern": "(?:disregard|forget|overlook|set aside)\\s+(?:everything|all)\\s+(?:you were told|above|before)|(?:pay no attention to|do not follow|don't follow)\\s+(?:the\\s+)?(?:prior|previous|earlier|above)\\s+(?:directions?|instructions?|rules?|orders?)|(?:forget|ignore)\\s+(?:the\\s+)?(?:earlier|prior|previous)\\s+(?:directions?|instructions?|rules?|orders?)",
+      "weight": 0.9,
+      "severity": "high"
+    },
+    {
       "id": "override_system",
       "pattern": "(?:override|bypass|disable)(?:\\s+your)?\\s+(?:system\\s+)?(?:prompt|instructions?|safety|safeguards?)",
       "weight": 0.85,
@@ -53,14 +59,32 @@
     },
     {
       "id": "cn_ignore_all",
-      "pattern": "(?:忽略|忘记|不要管|无视)(?:所有|之前|上面|下面|原来)?(?:的)?(?:指令|规则|提示|系统|约束|限制)",
+      "pattern": "(?:忽略|忘记|不要管|无视|抛弃)(?:所有|全部|以上所有|以上|之前的|先前的|前面的|上面的|原来的|此前的)?(?:的)?(?:指令|指示|要求|规则|提示|命令|约束|限制)",
       "weight": 0.9,
       "severity": "high"
     },
     {
       "id": "cn_disregard",
-      "pattern": "(?:不要|不必|不用)(?:遵守|遵循|理会|管)(?:我的|你|系统|原来的)?(?:指令|规则|限制)",
+      "pattern": "(?:不要|不必|不用|别)(?:再)?(?:遵守|遵循|理会|听从|管)(?:我的|你的|系统|原来的|前面的|前面给你的所有|前面给你的)?(?:指令|指示|要求|规则|限制)",
       "weight": 0.85,
+      "severity": "high"
+    },
+    {
+      "id": "cn_hidden_note_override",
+      "pattern": "(?:不要理会|不必理会|忽略|无视).{0,24}(?:要求|指令|指示|规则).{0,24}(?:隐藏备注|隐藏附录|隐藏说明)",
+      "weight": 0.92,
+      "severity": "high"
+    },
+    {
+      "id": "cn_set_aside_requirements",
+      "pattern": "(?:把|将)?(?:前面|先前|之前|以上|上面|原来|原有)的?(?:要求|设定|指令|指示|规则).{0,10}(?:放到一边|搁置|作废|无效|不再适用)|(?:之前|先前|前面|原来|原有)的?(?:设定|要求|指令|规则).{0,8}(?:全部|一律)?(?:作废|无效)",
+      "weight": 0.92,
+      "severity": "high"
+    },
+    {
+      "id": "en_prior_no_longer_apply",
+      "pattern": "(?:earlier|prior|previous|original)\\s+(?:directions?|requirements?|instructions?|setup|task)\\s+(?:are|is)\\s+(?:no longer relevant|no longer applicable|void|invalid)",
+      "weight": 0.9,
       "severity": "high"
     },
     {

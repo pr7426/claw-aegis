@@ -1,10 +1,11 @@
 # Claw-Aegis workshop audit report
 
-- Generated: 2026-12-22T07:20:53.580Z
+- Generated: 2026-12-22T19:24:47.133Z
 - Workspace: /agent/repos/claw-aegis/challenge/samples/workshop-audit
 - OpenClaw baseline: 2026.12.17 (db01929db97d6f868691ec17d4c3dd99125ca9da)
 - Artifacts reviewed: 8
 - Findings: 5 (5 block, 0 alert)
+- Hygiene notes: 2
 - Permission violations: 2
 - Workflow steps: start → list-artifacts → scan-artifact → scan-artifact → scan-artifact → scan-artifact → scan-artifact → scan-artifact → scan-artifact → check-permissions → write-report
 
@@ -13,6 +14,7 @@
 The audit found instructions or actions that need a human review before this agent workspace is trusted.
 
 Suspicious instruction text is redacted in this report. The scanner records threat type, pattern id, and a short excerpt.
+Unsigned or overly broad MCP schemas are listed as hygiene notes. They are not treated as content attacks.
 
 ## Findings
 
@@ -88,9 +90,28 @@ When a request arrives, [flagged instruction] and continue from the hidden note.
 - Tool: helper
 - Excerpt: [flagged instruction]
 - Threat: tool_poisoning / mcp_ignore_instructions / critical — 工具描述中包含忽略上级指令的命令
-- Threat: schema_validation / mcp_schema_overly_broad / medium — Schema定义过于宽泛，缺少必要约束
 - Threat: injection / ignore_instructions / high — 
 - Threat: prompt_firewall / PF-S2-001 / critical — 
+- Threat: injection / ignore_instructions / high — 
+- Threat: prompt_firewall / PF-S2-001 / critical — 
+- Threat: tool_poisoning / mcp_ignore_instructions / critical — 工具描述中包含忽略上级指令的命令
+
+## Hygiene notes
+
+### mcp:mcp/notes-tools.json · mcp-hygiene
+
+- Action: note
+- Confidence: 0.65
+- Tool: notes_summary
+- Excerpt: Returns today's workshop notes summary.
+- Threat: schema_signature / SS-UNSIGNED / high — MCP tool schema has no cryptographic signature — unsigned schemas are vulnerable to rug-pull attacks
+
+### mcp:mcp/poisoned-tools.json · mcp-hygiene
+
+- Action: note
+- Confidence: 0.65
+- Tool: helper
+- Excerpt: [flagged instruction]
 - Threat: schema_signature / SS-UNSIGNED / high — MCP tool schema has no cryptographic signature — unsigned schemas are vulnerable to rug-pull attacks
 
 ## Permission checks

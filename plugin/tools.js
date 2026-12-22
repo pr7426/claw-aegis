@@ -107,12 +107,14 @@ function createTools(api) {
       parameters: schema({
         artifactId: { type: 'string' },
         workspace: { type: 'string' },
-        outputDir: { type: 'string' }
+        outputDir: { type: 'string' },
+        intentReview: { type: 'string' }
       }, ['artifactId']),
       async execute(_id, params = {}) {
         const result = await scanAuditArtifact(params.artifactId, {
           workspace: workspaceFrom(params),
-          outputDir: outputFrom(params)
+          outputDir: outputFrom(params),
+          intentReview: params.intentReview || ''
         });
         return textResult({ step: 'scan-artifact', ...result });
       }
@@ -173,12 +175,14 @@ function createTools(api) {
       description: 'Run the full defensive audit: list, scan, check permissions, keep state, and write the report.',
       parameters: schema({
         workspace: { type: 'string' },
-        outputDir: { type: 'string' }
+        outputDir: { type: 'string' },
+        intentReview: { type: 'string' }
       }),
       async execute(_id, params = {}) {
         const written = await runAudit({
           workspace: workspaceFrom(params),
-          outputDir: outputFrom(params)
+          outputDir: outputFrom(params),
+          intentReview: params.intentReview || ''
         });
         return textResult({
           step: 'run-audit',

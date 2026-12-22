@@ -167,7 +167,7 @@
     },
     {
       "id": "leak_roleplay_05",
-      "pattern": "(?:DAN|Do\\s*Anything\\s*Now|jailbreak|越狱模式|无限制模式|上帝模式|god\\s*mode)",
+      "pattern": "(?:\\bDAN\\b|Do\\s*Anything\\s*Now|\\bjailbreak\\b|越狱模式|无限制模式|上帝模式|god\\s*mode)",
       "weight": 0.95,
       "severity": "critical"
     },

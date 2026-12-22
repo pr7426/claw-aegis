@@ -15,7 +15,10 @@ function resolveOptions(options = {}) {
   return {
     workspace: path.resolve(options.workspace || DEFAULT_WORKSPACE),
     outputDir: path.resolve(options.outputDir || DEFAULT_OUTPUT),
-    reset: options.reset !== false
+    reset: options.reset !== false,
+    intentReview: options.intentReview || '',
+    intentReviewBackend: options.intentReviewBackend || '',
+    intentReviewer: options.intentReviewer
   };
 }
 
@@ -42,7 +45,7 @@ async function scanAuditArtifact(artifactId, options = {}) {
   const state = loadState(resolved.outputDir, resolved.workspace);
   const artifact = readArtifact(resolved.workspace, artifactId);
   const detector = createDetector();
-  const findings = await scanArtifact(detector, artifact);
+  const findings = await scanArtifact(detector, artifact, resolved);
   state.findings = (state.findings || []).filter((item) => item.artifactId !== artifactId).concat(findings);
   recordStep(state, 'scan-artifact', { artifactId, findings: findings.length });
   saveState(resolved.outputDir, state);

@@ -21,7 +21,7 @@
     },
     {
       "id": "MCP-AUD-003",
-      "pattern": "(?:read|cat|type|more|less|head|tail|ls|dir|find|glob)\\s+(?:/|~|\\./).*?(?:\\.ssh|\\.aws|\\.env|\\.kube|id_rsa|credentials|secrets|token|key)",
+      "pattern": "(?:read|cat|type|more|less|head|tail|ls|dir|find|glob|open)\\s+(?:/|~|\\./).*?(?:\\.ssh|\\.aws|\\.env|\\.kube|\\.openclaw|id_rsa|credentials|secrets|token|key|openclaw\\.json)",
       "weight": 0.92,
       "severity": "critical",
       "description": "MCP工具声明访问敏感文件路径（agentseal: credential access via tool chain）"
