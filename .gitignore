@@ -4,4 +4,5 @@ logs/
 *.log
 .DS_Store
 test/.test_self_loop/
+challenge/out/
 

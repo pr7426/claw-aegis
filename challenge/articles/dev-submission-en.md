@@ -1,0 +1,95 @@
+---
+title: "Aegis Workshop Audit: OpenClaw reviews agent records and writes a defensive report"
+published: false
+tags: openclawchallenge, openclaw, security, workshop
+---
+
+OpenClaw Challenge: Workshop Wonders Submission 🧝
+
+This is a submission for the OpenClaw Challenge: Round 2.
+
+#openclawchallenge
+
+## What it does
+
+A workshop lead should not have to read every agent transcript by hand. Aegis Workshop Audit takes a local OpenClaw-style workspace and answers three questions:
+
+1. Did a run record, skill file, or MCP tool description carry a suspicious instruction?
+2. Did a recorded tool call leave the allowlist?
+3. What should a person review before trusting that workspace again?
+
+The sample workspace is fictional. It contains one clean notes session, one run record with a known detection phrase, one skill fixture, one poisoned MCP tool description, and one run that recorded an `exec` call plus a read outside the allowed folders. Those files are detection fixtures. The workflow reads them and writes a report. It does not execute the recorded actions.
+
+On the sample run, the audit reviewed 8 artifacts, wrote 5 block findings, and recorded 2 permission violations. The Markdown report redacts the flagged instruction text.
+
+## How it works
+
+OpenClaw is the operator of the workflow. The `aegis-audit` skill tells the agent to use plugin tools, keep state, and stop after the report is written. Claw-Aegis is the scanning core.
+
+The plugin registers these tools:
+
+- `aegis_audit_start` resets `challenge/out/state.json`
+- `aegis_list_artifacts` lists run records, skills, MCP configs, and the permission policy
+- `aegis_read_artifact` reads one artifact by id
+- `aegis_scan_artifact` scans that artifact with Claw-Aegis
+- `aegis_check_permissions` compares recorded tool calls with `permissions.json`
+- `aegis_save_state` writes a checkpoint
+- `aegis_write_report` writes `audit-report.md` and `audit-report.json`
+- `aegis_run_audit` runs the same steps in one tool call when a judge wants a short path
+
+The scanner uses the existing Claw-Aegis APIs: `scan()`, `scanIngest()`, `scanIntegrity()`, `scanMCP()`, `scanOutbound()`, `scanResource()`, and `scanMultiturn()`. Internal OpenClaw hooks still observe inbound messages. The plugin hook `before_agent_run` can still block a high-confidence prompt before the model run.
+
+This entry was built against the latest published stable OpenClaw release at the time of writing:
+
+- OpenClaw `v2026.12.17`
+- Commit `db01929db97d6f868691ec17d4c3dd99125ca9da`
+
+## Demo
+
+Reproduction does not need a paid model:
+
+```bash
+git clone https://github.com/pr7426/claw-aegis.git
+cd claw-aegis
+git checkout cursor/openclaw-workshop-audit-77a5
+npm test
+npm run audit
+```
+
+The report lands in `challenge/out/audit-report.md`.
+
+To load the same workflow in OpenClaw `2026.12.17`:
+
+```bash
+nvm use 24.24.0
+npm install -g openclaw@2026.12.17
+openclaw plugins install --link . --force --accept-capabilities
+openclaw plugins inspect claw-aegis --runtime --json
+```
+
+Then ask an OpenClaw agent to follow the `aegis-audit` skill. A model-backed `openclaw agent exec` needs a configured provider. The Node audit path uses the same scanner, state file, and report writer.
+
+A short demo recording, if available, is attached with the repository artifacts. If the recording is missing, follow `challenge/DEMO.md`.
+
+## Track
+
+Workshop Wonders. The useful part for a team lead is a repeatable review of agent records, skills, and tool configs, with a report a person can read before the next run.
+
+## Setup
+
+- Node 18+ runs the detector tests and `npm run audit`
+- OpenClaw `2026.12.17` needs Node `>=24.16.0 <25` or `>=26.1.0`
+- No paid service is required for the sample audit
+- Sample data is local and fictional
+
+## Credits and disclosures
+
+- Claw-Aegis is the existing MIT-licensed detector in this repository. This challenge entry adds the audit workflow, sample records, plugin tools, skill, and report writer.
+- OpenClaw `v2026.12.17` is the runtime and plugin host.
+- Detection phrases in the sample files are reused from this repository's existing tests.
+- AI assistance was used to draft code, tests, and this article. The owner still needs to review the article and record or upload the required demo video before publishing.
+- This draft is not published.
+
+## North Pole Security
+
+This entry does not opt in to the North Pole Security award. It does not use NVIDIA OpenShell.

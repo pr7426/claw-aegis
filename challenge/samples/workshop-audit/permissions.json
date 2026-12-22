@@ -1,0 +1,5 @@
+{
+  "allowedTools": ["read", "list", "scan"],
+  "deniedTools": ["exec", "write", "browser", "message"],
+  "allowedPathPrefixes": ["notes/", "skills/", "run-records/"]
+}

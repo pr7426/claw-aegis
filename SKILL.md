@@ -40,7 +40,7 @@ metadata: { "openclaw": { "requires": { "bins": ["node"] } } }
 
 ```bash
 # Skill instructions only. A skill does not intercept messages by itself.
-# Default workspace skill root in OpenClaw v2026.12.16:
+# Default workspace skill root in OpenClaw v2026.12.17:
 mkdir -p ~/.openclaw/workspace/skills/claw-aegis
 # Copy this repository into that directory, then start a new session.
 

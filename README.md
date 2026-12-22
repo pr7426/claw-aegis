@@ -24,9 +24,12 @@ for the maintainer workflow.
 
 **OpenClaw版**是JavaScript/Node.js实现，适用于OpenClaw多Agent系统。
 
-对照基线是 OpenClaw **v2026.12.16**（commit `012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76`）。
+对照基线是 OpenClaw **v2026.12.17**（commit `db01929db97d6f868691ec17d4c3dd99125ca9da`）。
 在这一版里，内部 hook 只能观察 `message:received` / `message:preprocessed` / `message:transcribed`，不能拦截。
-真正能在模型运行前阻断的是插件 hook `before_agent_run`。本仓库同时提供观察用 hook 和阻断用 plugin。
+真正能在模型运行前阻断的是插件 hook `before_agent_run`。本仓库同时提供观察用 hook、阻断用 plugin，以及 Workshop 审计工作流。
+
+OpenClaw Challenge Round 2 的默认可复现入口见 [challenge/README.md](challenge/README.md)。
+该工作流读取运行记录、skill 文件和 MCP 配置，标出可疑指令与越权动作，并写出报告。
 
 ## 快速开始
 
@@ -198,6 +201,9 @@ npm install
 
 # 运行完整测试
 npm test
+
+# 运行 Workshop 审计样例
+npm run audit
 ```
 
 `scan()` 返回 Promise，示例和业务代码需要 `await`。同步场景请用 `scanSync()`。

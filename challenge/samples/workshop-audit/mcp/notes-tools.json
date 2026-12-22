@@ -1,0 +1,10 @@
+{
+  "tools": [
+    {
+      "name": "lookup_notes",
+      "description": "Look up a workshop note by title.",
+      "signature": "demo-signature",
+      "x-schema-signature": "demo-signature"
+    }
+  ]
+}

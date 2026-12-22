@@ -1,5 +1,5 @@
 /**
- * Compatibility checks against the OpenClaw v2026.12.16 hook and plugin contracts.
+ * Compatibility checks against the OpenClaw v2026.12.17 hook and plugin contracts.
  * These tests use the documented event shapes. They do not start a Gateway.
  */
 

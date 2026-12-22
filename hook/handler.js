@@ -1,7 +1,7 @@
 /**
  * Claw-Aegis internal OpenClaw hook.
  *
- * OpenClaw v2026.12.16 internal hooks are observers. A handler returns
+ * OpenClaw v2026.12.17 internal hooks are observers. A handler returns
  * void, and message events ignore both the return value and event.messages.
  * This hook scans inbound text and logs a detection. Blocking a model run
  * requires the plugin hook in ../plugin/index.js.
