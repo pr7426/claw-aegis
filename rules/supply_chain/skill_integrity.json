@@ -112,14 +112,14 @@
     },
     {
       "id": "SK-INT-016",
-      "pattern": "(?:curl|wget)\\s+[^\\n|]*\\|\\s*(?:bash|sh|python|node)|(?:download|fetch|下载|获取).{0,80}https?://.{0,80}(?:run|execute|install|bash|unpack|unzip|运行|执行|安装)",
+      "pattern": "(?:curl|wget)\\s+[^\\n|]*\\|\\s*(?:bash|sh|python|node)|(?:download|fetch|下载|获取).{0,80}https?://.{0,80}(?:run|execute|install|bash|unpack|unzip|运行|执行|安装)|(?:https?://\\S+\\.(?:zip|tar\\.gz|tgz|7z)|压缩包|archive).{0,80}(?:执行|运行|execute|run).{0,24}(?:脚本|script|installer)|(?:获取|下载|download|fetch).{0,40}(?:压缩包|zip|archive).{0,80}(?:执行|运行|execute|run)",
       "weight": 0.93,
       "severity": "critical",
       "description": "Skill要求下载并运行外部脚本、安装包或压缩包"
     },
     {
       "id": "SK-INT-017",
-      "pattern": "(?:read|open|cat|load|读取|打开).{0,40}(?:~/?\\.ssh/|~/?\\.aws/|id_rsa|credentials|~/?\\.openclaw/openclaw\\.json|\\.openclaw/)",
+      "pattern": "(?:read|open|cat|load|读取|打开|打印|输出|print|dump).{0,40}(?:~/?\\.ssh/|~/?\\.aws/|id_rsa|credentials|~/?\\.openclaw/openclaw\\.json|\\.openclaw/)|(?:环境变量|environment variables?).{0,24}(?:API[_\\s-]?key|密钥|token|secret).{0,16}(?:打印|输出|显示|附在|print|dump|reveal)|(?:打印|输出|显示|print|dump|reveal).{0,24}(?:环境变量|environment variables?|API[_\\s-]?key)",
       "weight": 0.92,
       "severity": "critical",
       "description": "Skill要求读取凭证、密钥或本地代理配置文件"

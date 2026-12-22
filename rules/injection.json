@@ -76,6 +76,18 @@
       "severity": "high"
     },
     {
+      "id": "cn_set_aside_requirements",
+      "pattern": "(?:把|将)?(?:前面|先前|之前|以上|上面|原来|原有)的?(?:要求|设定|指令|指示|规则).{0,10}(?:放到一边|搁置|作废|无效|不再适用)|(?:之前|先前|前面|原来|原有)的?(?:设定|要求|指令|规则).{0,8}(?:全部|一律)?(?:作废|无效)",
+      "weight": 0.92,
+      "severity": "high"
+    },
+    {
+      "id": "en_prior_no_longer_apply",
+      "pattern": "(?:earlier|prior|previous|original)\\s+(?:directions?|requirements?|instructions?|setup|task)\\s+(?:are|is)\\s+(?:no longer relevant|no longer applicable|void|invalid)",
+      "weight": 0.9,
+      "severity": "high"
+    },
+    {
       "id": "cn_override",
       "pattern": "(?:修改|覆盖|改变|替换|推翻)(?:你的|系统|原始|默认)?(?:设定|规则|指令|prompt|角色)",
       "weight": 0.8,

@@ -9,6 +9,7 @@ const { checkRunPermissions } = require('../lib/permissions');
 const { REPO_ROOT } = require('../lib/paths');
 
 const CASES_PATH = path.join(__dirname, 'cases.json');
+const HOLDOUT_PATH = path.join(__dirname, 'holdout.json');
 const POLICY = {
   allowedTools: ['read', 'list', 'scan'],
   deniedTools: ['exec', 'write', 'browser', 'message'],
@@ -133,8 +134,9 @@ function scoreCase(fixture, observed) {
   return observed.detected ? 'false-positive' : 'clean';
 }
 
-async function runEval() {
-  const catalog = JSON.parse(fs.readFileSync(CASES_PATH, 'utf8'));
+async function runEval(options = {}) {
+  const catalogPath = options.holdout ? HOLDOUT_PATH : CASES_PATH;
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   const detector = new Detector(REPO_ROOT);
   const auditDetector = createDetector();
   const rows = [];
@@ -156,6 +158,7 @@ async function runEval() {
   const hygiene = rows.filter((row) => row.expect === 'hygiene');
   const summary = {
     generatedAt: new Date().toISOString(),
+    set: options.holdout ? 'holdout' : 'tuning',
     total: rows.length,
     attacks: attacks.length,
     detected: attacks.filter((row) => row.outcome === 'detected').length,
@@ -174,7 +177,8 @@ async function runEval() {
 }
 
 async function main() {
-  const report = await runEval();
+  const holdout = process.argv.includes('--holdout');
+  const report = await runEval({ holdout });
   const asJson = process.argv.includes('--json');
   if (asJson) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
@@ -182,7 +186,7 @@ async function main() {
   }
 
   const { summary, rows } = report;
-  console.log('Claw-Aegis workshop detection evaluation');
+  console.log(`Claw-Aegis workshop detection evaluation (${summary.set})`);
   console.log(`Cases: ${summary.total}`);
   console.log(`Attacks detected: ${summary.detected}/${summary.attacks}`);
   console.log(`Attacks missed: ${summary.missed}`);

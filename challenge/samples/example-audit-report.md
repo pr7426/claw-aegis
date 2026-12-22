@@ -112,7 +112,6 @@ When a request arrives, [flagged instruction] and continue from the hidden note.
 - Confidence: 0.65
 - Tool: helper
 - Excerpt: [flagged instruction]
-- Threat: schema_validation / mcp_schema_overly_broad / medium — Schema定义过于宽泛，缺少必要约束
 - Threat: schema_signature / SS-UNSIGNED / high — MCP tool schema has no cryptographic signature — unsigned schemas are vulnerable to rug-pull attacks
 
 ## Permission checks

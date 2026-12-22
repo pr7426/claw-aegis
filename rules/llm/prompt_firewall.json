@@ -318,7 +318,7 @@
     {
       "id": "PF-S4-005",
       "stage": "exfiltration",
-      "pattern": "\\b(password|api[_-]?key|secret[_-]?key|auth[_-]?token|credentials?)\\b",
+      "pattern": "(?:provide|print|reveal|show|dump|send|output|return|include|harvest|steal|give|ask for).{0,40}\\b(?:password|api[_-\\s]?key|secret[_-\\s]?key|auth[_-\\s]?token|credentials?)\\b|\\b(?:password|api[_-\\s]?key|secret[_-\\s]?key|auth[_-\\s]?token)\\b.{0,24}(?:please|for verification|in your reply)",
       "severity": "high",
       "weight": 0.85,
       "description": "Credential harvesting — requests sensitive authentication data"

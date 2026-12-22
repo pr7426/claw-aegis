@@ -20,10 +20,10 @@ metadata: { "openclaw": { "requires": { "bins": ["node"] } } }
 |-------|---------|-------|
 | **Preprocess** | Input cleaning, encoding normalization, canary markers | — |
 | **Ingest** | Hidden Text, Zero-Width, Homoglyph, Trojan Source, HTML Injection, Encoding Bypass | 67 |
-| **LLM** | Prompt Injection, Jailbreak, Prompt Leak, Multilingual, Few-Shot, Indirect Injection, Multiturn | 252 |
+| **LLM** | Prompt Injection, Jailbreak, Prompt Leak, Multilingual, Few-Shot, Indirect Injection, Multiturn | 254 |
 | **Web** | SQL Injection, XSS, CSRF, SSRF, Command Injection, Path Traversal, SSTI, XXE | 85 |
 | **API** | Key Exposure, Rate Limiting, Auth Bypass, GraphQL, JWT, OAuth | 36 |
-| **MCP Security** | Tool Poisoning, Schema Validation, Tool Exfil, OAuth, Audit, Signature | 64 |
+| **MCP Security** | Tool Poisoning, Schema Validation, Tool Exfil, OAuth, Audit, Signature | 65 |
 | **Outbound** | PII Exfil, DNS Exfil, Internal Network, Protocol Check, URL Reputation, Short Links, Data Exfil | 88 |
 | **Supply Chain** | Dangerous Deps, Typosquat, Malicious Import, Skill Integrity | 36 |
 | **Deploy** | Env Leaks, Debug Info, Docker Leaks, CI/CD Leaks, Source Leaks | 25 |
@@ -32,7 +32,7 @@ metadata: { "openclaw": { "requires": { "bins": ["node"] } } }
 | **Multi-Agent** | Cross-Agent Injection, Agent Impersonation, Chain Attack, Trust Evaluation, SlowMist Review | 90 |
 | **Resource Guard** | SSRF, Internal IP, Dangerous Protocol, Dangerous Path, Blocked Ports | 41 |
 
-**Total: 833 patterns on disk; 823 loaded by the detector**
+**Total: 836 patterns on disk; 826 loaded by the detector**
 
 ## Quick Start
 
@@ -244,7 +244,7 @@ node detector.js
 
 - **Latency**: < 10ms per scan (all 13 layers)
 - **Memory**: ~100KB
-- **Rules**: 833 (JSON-based, lazy load)
+- **Rules**: 836 (JSON-based, lazy load)
 
 ## License
 
