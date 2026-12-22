@@ -1,6 +1,6 @@
 # 利爪神盾-Claw-Aegis v2.0.1
 
-> AI Agent 多层安全检测框架 — 13层防护 + 自循环学习 + Hook系统 + 825条规则
+> AI Agent 多层安全检测框架 — 13层防护 + 自循环学习 + Hook系统 + 833条规则
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](_meta.json)
@@ -24,7 +24,7 @@ for the maintainer workflow.
 
 **OpenClaw版**是JavaScript/Node.js实现，适用于OpenClaw多Agent系统。
 
-对照基线是 OpenClaw **v2026.12.17**（commit `db01929db97d6f868691ec17d4c3dd99125ca9da`）。
+兼容基线仍是 OpenClaw **v2026.12.17**（commit `db01929db97d6f868691ec17d4c3dd99125ca9da`）。2026-12-22 核查时 npm `latest` 为 **v2026.12.18**（commit `1cb84450d50ab14ed2bc8cdb3833eebf3a4d0da9`）；插件最低版本保持 `2026.12.17`。
 在这一版里，内部 hook 只能观察 `message:received` / `message:preprocessed` / `message:transcribed`，不能拦截。
 真正能在模型运行前阻断的是插件 hook `before_agent_run`。本仓库同时提供观察用 hook、阻断用 plugin，以及 Workshop 审计工作流。
 
@@ -55,21 +55,21 @@ async function scanWithHooks(text) {
 
 | 层 | 检测内容 | 规则数 |
 |----|---------|--------|
-| Resource Guard | SSRF/内网IP/危险协议/危险路径/域名白名单/端口扫描 | 40 |
+| Resource Guard | SSRF/内网IP/危险协议/危险路径/域名白名单/端口扫描 | 41 |
 | Preprocess | 结构化清理/编码归一化/金丝雀注入/元数据提取 | — |
 | Ingest | 零宽字符/同形字/Trojan Source/隐藏文本/编码绕过 | 67 |
-| LLM | Prompt注入/越狱/多语言绕过/Few-Shot/间接注入/多轮越狱/提示泄露 | 250 |
+| LLM | Prompt注入/越狱/多语言绕过/Few-Shot/间接注入/多轮越狱/提示泄露 | 252 |
 | Web | SQL注入/XSS/CSRF/SSRF/命令注入/路径遍历/SSTI/XXE | 85 |
 | API | 密钥泄露/速率限制/认证绕过/GraphQL/JWT/OAuth | 36 |
 | Outbound | PII泄露/DNS外泄/恶意URL/短链接/内网地址 | 88 |
-| MCP Security | 工具投毒/Schema验证/数据外泄/OAuth/签名 | 61 |
-| Supply Chain | 危险依赖/Typosquat/恶意导入/Skill完整性 | 34 |
+| MCP Security | 工具投毒/Schema验证/数据外泄/OAuth/签名 | 64 |
+| Supply Chain | 危险依赖/Typosquat/恶意导入/Skill完整性 | 36 |
 | Deploy | 环境变量泄露/Docker/CI-CD/源码泄露 | 25 |
 | Memory | 记忆投毒/Checkpoint篡改 | 27 |
 | Integrity | Profile后门/反向Shell/凭据窃取 | 22 |
 | Multi-Agent | 跨Agent注入/身份冒充/工具链攻击/信任评估 | 90 |
 
-磁盘上共 825 条模式。其中 `rules/llm/prompt_leak.json` 的 10 条目前不会被 LLM 层加载，实际加载 815 条。MCP 层代码会尝试读取 `dangerous_tools.json` 和 `safe_mcp_threats.json`，这两个文件目前不在仓库中。
+磁盘上共 833 条模式。其中 `rules/llm/prompt_leak.json` 的 10 条目前不会被 LLM 层加载，实际加载 823 条。MCP 层代码会尝试读取 `dangerous_tools.json` 和 `safe_mcp_threats.json`，这两个文件目前不在仓库中。
 
 ## 专用 API
 
@@ -228,7 +228,7 @@ Integrity 层通过 `scanIntegrity()` 调用，默认 `scan()` / `scanSync()` �
 
 | 版本 | 变化 |
 |------|------|
-| v2.0.1 | +7层(Resource Guard/Preprocess/Ingest/Outbound/MCP/Memory/Integrity/Multi-Agent) +Hook系统 +白名单 +置信度阈值 +全部专用API +SelfLoop集成 +825条规则 |
+| v2.0.1 | +7层(Resource Guard/Preprocess/Ingest/Outbound/MCP/Memory/Integrity/Multi-Agent) +Hook系统 +白名单 +置信度阈值 +全部专用API +SelfLoop集成 +833条规则 |
 | v1.5.0 | 6层防护 + 自循环门禁 |
 | v1.0.0 | 初始版本 |
 

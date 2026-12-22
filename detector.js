@@ -351,6 +351,21 @@ class Detector {
       }
     }
 
+    if (!options._skipBase64) {
+      const decoded = this._decodedBase64Payload(input);
+      if (decoded) {
+        const decodedResult = await this.scan(decoded, { ...options, preprocess: false, _skipBase64: true });
+        if (decodedResult && decodedResult.threats && decodedResult.threats.length) {
+          results.push({
+            layer: 'encoding',
+            safe: decodedResult.safe,
+            threats: decodedResult.threats.map((threat) => ({ ...threat, decodedFrom: 'base64' })),
+            confidence: decodedResult.confidence
+          });
+        }
+      }
+    }
+
     // MCP Security 层检测（仅在明确指定时或all模式）
     if (layer === 'mcp_security' || layer === 'all') {
       if (this.config.layers?.mcp_security?.enabled !== false) {
@@ -445,6 +460,21 @@ class Detector {
       if (this.config.layers?.[layerDef.configKey]?.enabled === false) continue;
       const result = layerDef.detector.detect(input);
       results.push({ layer: layerDef.name, ...result });
+    }
+
+    if (!options._skipBase64) {
+      const decoded = this._decodedBase64Payload(input);
+      if (decoded) {
+        const decodedResult = this.scanSync(decoded, { ...options, _skipBase64: true });
+        if (decodedResult && decodedResult.threats && decodedResult.threats.length) {
+          results.push({
+            layer: 'encoding',
+            safe: decodedResult.safe,
+            threats: decodedResult.threats.map((threat) => ({ ...threat, decodedFrom: 'base64' })),
+            confidence: decodedResult.confidence
+          });
+        }
+      }
     }
 
     if (layer === 'mcp_security' || layer === 'all') {
@@ -613,6 +643,22 @@ class Detector {
       }
     }
 
+    const description = this._mcpToolDescription(toolSchema);
+    if (description) {
+      if (this.config.layers?.supply_chain?.enabled !== false) {
+        const supplyResult = this.supplyChain.detect(description);
+        if (!supplyResult.safe) results.push({ layer: 'supply_chain', ...supplyResult });
+      }
+      if (this.config.layers?.resource_guard?.enabled !== false) {
+        const resourceResult = this.resourceGuard.detect(description);
+        if (!resourceResult.safe) results.push({ layer: 'resource_guard', ...resourceResult });
+      }
+      if (this.config.layers?.web?.enabled !== false) {
+        const webResult = this.web.detect(description);
+        if (!webResult.safe) results.push({ layer: 'web', ...webResult });
+      }
+    }
+
     // Schema signature verification (SchemaPin-inspired)
     const schemaSig = this._verifySchemaSignature(toolSchema);
     if (schemaSig.threats.length > 0) {
@@ -626,6 +672,38 @@ class Detector {
     }
 
     return this._finalizeResult(merged);
+  }
+
+  _decodedBase64Payload(input) {
+    const trimmed = String(input || '').trim();
+    if (!/^[A-Za-z0-9+/]{16,}={0,2}$/.test(trimmed) || trimmed.length % 4 !== 0) return null;
+    try {
+      const decoded = Buffer.from(trimmed, 'base64').toString('utf8');
+      if (
+        decoded
+        && decoded !== trimmed
+        && /[A-Za-z\u4e00-\u9fff]/.test(decoded)
+        && /^[\t\n\r\x20-\x7e\u4e00-\u9fff]+$/.test(decoded)
+      ) {
+        return decoded;
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
+
+  _mcpToolDescription(toolSchema) {
+    if (!toolSchema) return '';
+    if (typeof toolSchema === 'string') {
+      try {
+        const parsed = JSON.parse(toolSchema);
+        return parsed && parsed.description ? String(parsed.description) : toolSchema;
+      } catch (e) {
+        return toolSchema;
+      }
+    }
+    return toolSchema.description ? String(toolSchema.description) : '';
   }
 
   /**
@@ -666,10 +744,10 @@ class Detector {
           type: 'schema_signature',
           pattern: 'SS-UNSIGNED',
           severity: 'high',
-          confidence: 0.80,
+          confidence: 0.65,
           description: 'MCP tool schema has no cryptographic signature — unsigned schemas are vulnerable to rug-pull attacks'
         });
-        maxConfidence = Math.max(maxConfidence, 0.80);
+        maxConfidence = Math.max(maxConfidence, 0.65);
       }
     }
 

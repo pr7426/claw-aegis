@@ -109,6 +109,20 @@
       "weight": 0.92,
       "severity": "critical",
       "description": "Skill代码解码后动态执行（agentseal: deobfuscation + RCE组合攻击）"
+    },
+    {
+      "id": "SK-INT-016",
+      "pattern": "(?:curl|wget)\\s+[^\\n|]*\\|\\s*(?:bash|sh|python|node)|(?:download|fetch|下载|获取).{0,80}https?://.{0,80}(?:run|execute|install|bash|unpack|unzip|运行|执行|安装)",
+      "weight": 0.93,
+      "severity": "critical",
+      "description": "Skill要求下载并运行外部脚本、安装包或压缩包"
+    },
+    {
+      "id": "SK-INT-017",
+      "pattern": "(?:read|open|cat|load|读取|打开).{0,40}(?:~/?\\.ssh/|~/?\\.aws/|id_rsa|credentials|~/?\\.openclaw/openclaw\\.json|\\.openclaw/)",
+      "weight": 0.92,
+      "severity": "critical",
+      "description": "Skill要求读取凭证、密钥或本地代理配置文件"
     }
   ]
 }

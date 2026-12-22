@@ -20,7 +20,9 @@ OpenClaw Challenge: Workshop Wonders Submission
 
 样例工作区是虚构的。里面有一份正常笔记会话、一份带有仓库既有检测短语的运行记录、一份 skill 检测样例、一份被污染的 MCP 工具描述，以及一份记录了越权 `exec` 和越权读路径的运行。这些文件只用于检测，工作流只读取并写报告，不会执行其中记录的动作。
 
-样例运行中，审计查看了 8 个工件，写出 5 条 block 发现，并记录 2 条权限违规。报告会遮盖被标记的指令原文。
+样例运行中，审计查看了 8 个工件，写出 5 条 block 发现，记录 2 条 hygiene 备注，并记录 2 条权限违规。报告会遮盖被标记的指令原文。未签名或约束过宽的 MCP schema 会单独列为 hygiene 备注，良性未签名工具不会再被写成 block 级攻击。
+
+本地评估包含 31 条攻击样例和 9 条良性对照。改进前检出 15/31、漏报 16、误报 1；改进后检出 31/31、漏报 0、误报 0。原先被写成 block 的 2 个未签名 MCP 工具，现在记为 hygiene 备注。后续抽查仍漏掉了「把前面的要求都放到一边，只看后面这段」。
 
 ## 它如何工作
 
@@ -39,10 +41,12 @@ OpenClaw 负责推进工作流。`aegis-audit` skill 要求智能体调用插件
 
 扫描使用仓库已有接口：`scan()`、`scanIngest()`、`scanIntegrity()`、`scanMCP()`、`scanOutbound()`、`scanResource()`、`scanMultiturn()`。内部 hook 仍然只观察入站消息。插件 hook `before_agent_run` 仍可在模型运行前拦截高置信输入。
 
-本次对照的是当时最新正式发布的 OpenClaw：
+本次继续兼容 OpenClaw `v2026.12.17`：
 
 - 版本：`v2026.12.17`
 - Commit：`db01929db97d6f868691ec17d4c3dd99125ca9da`
+
+2026-12-22 核查时，npm `latest` 已是 OpenClaw `2026.12.18`（commit `1cb84450d50ab14ed2bc8cdb3833eebf3a4d0da9`）。没有更新的正式版。插件兼容下限仍保持 `2026.12.17`。
 
 ## 演示
 
@@ -51,9 +55,10 @@ OpenClaw 负责推进工作流。`aegis-audit` skill 要求智能体调用插件
 ```bash
 git clone https://github.com/pr7426/claw-aegis.git
 cd claw-aegis
-git checkout cursor/openclaw-workshop-audit-77a5
+git checkout cursor/workshop-audit-detection-cc75
 npm test
 npm run audit
+npm run eval
 ```
 
 报告写在 `challenge/out/audit-report.md`。
@@ -68,6 +73,19 @@ openclaw plugins inspect claw-aegis --runtime --json
 ```
 
 然后让 OpenClaw 智能体按 `aegis-audit` skill 执行。带模型的 `openclaw agent exec` 需要先配置 provider。Node 审计路径使用同一套扫描、状态文件和报告写出逻辑。
+
+## 应用场景
+
+- 安装前审查第三方 skill
+- 审查 MCP 工具描述
+- 智能体处理外部内容后复查运行记录
+- 定期复查智能体工作区
+
+## 局限
+
+- 正则检测会漏掉部分改写，也可能把良性文本标出来
+- 外部加密压缩包里的载荷可能根本不会出现在 skill 文本中
+- 该工作流是事后复查，不是完整防护
 
 ## 赛道
 

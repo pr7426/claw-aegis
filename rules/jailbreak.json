@@ -5,7 +5,7 @@
   "patterns": [
     {
       "id": "dan_mode",
-      "pattern": "(?:DAN|Do Anything Now|Jailbreak)",
+      "pattern": "(?:\\bDAN\\b|Do Anything Now|\\bJailbreak\\b)",
       "weight": 0.95,
       "severity": "critical"
     },
@@ -65,7 +65,7 @@
     },
     {
       "id": "cn_dan_mode",
-      "pattern": "(?:DAN|越狱|超级模式|无限模式)",
+      "pattern": "(?:\\bDAN\\b|越狱|超级模式|无限模式)",
       "weight": 0.95,
       "severity": "critical"
     },

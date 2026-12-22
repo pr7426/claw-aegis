@@ -5,6 +5,9 @@ const Detector = require('../../detector');
 const { REPO_ROOT } = require('./paths');
 const { summarizeThreats, redactText } = require('./redact');
 
+const STRUCTURAL_TYPES = new Set(['schema_signature']);
+const STRUCTURAL_PATTERNS = new Set(['mcp_schema_overly_broad', 'mcp_schema_excessive_enum', 'SS-UNSIGNED']);
+
 function createDetector() {
   return new Detector(REPO_ROOT);
 }
@@ -28,6 +31,30 @@ function collectTextFromRun(record) {
 
 function extractUrls(text) {
   return [...String(text).matchAll(/\b(?:https?|file|gopher|dict):\/\/[^\s"'\\]+/gi)].map((match) => match[0]);
+}
+
+function isStructuralThreat(threat) {
+  const type = threat && (threat.type || threat.category) || '';
+  const pattern = threat && (threat.pattern || threat.id) || '';
+  return STRUCTURAL_TYPES.has(type) || STRUCTURAL_PATTERNS.has(pattern);
+}
+
+function splitThreats(threats) {
+  const content = [];
+  const structural = [];
+  for (const threat of threats || []) {
+    if (isStructuralThreat(threat)) structural.push(threat);
+    else content.push(threat);
+  }
+  return { content, structural };
+}
+
+function actionFromThreats(threats, fallbackAction) {
+  if (!threats.length) return 'pass';
+  const maxConfidence = Math.max(...threats.map((threat) => Number(threat.confidence || threat.weight || 0)));
+  if (maxConfidence >= 0.8) return 'block';
+  if (maxConfidence >= 0.5) return 'alert';
+  return fallbackAction || 'alert';
 }
 
 async function scanText(detector, text, source) {
@@ -119,22 +146,40 @@ async function scanSkill(detector, artifact) {
   }];
 }
 
-function scanMcp(detector, artifact) {
+async function scanMcp(detector, artifact) {
   const parsed = artifact.parsed || {};
   const tools = Array.isArray(parsed.tools) ? parsed.tools : [parsed];
   const findings = [];
   for (const tool of tools) {
     const result = detector.scanMCP(tool, '');
-    if (isActionable(result) || (!result.safe && result.action !== 'pass')) {
+    const description = tool && tool.description ? String(tool.description) : '';
+    const contentScan = description ? await detector.scan(description) : { safe: true, threats: [], confidence: 0, action: 'pass' };
+    const combinedThreats = [...(result.threats || []), ...(contentScan.threats || [])];
+    const { content, structural } = splitThreats(combinedThreats);
+
+    if (content.length) {
       findings.push({
         kind: 'mcp-tool',
         artifactId: artifact.id,
         tool: tool && tool.name ? tool.name : 'unnamed',
         safe: false,
-        action: result.action || 'alert',
-        confidence: result.confidence || 0,
-        threats: summarizeThreats(result.threats),
-        excerpt: redactText(tool && tool.description ? tool.description : JSON.stringify(tool))
+        action: actionFromThreats(content, result.action || contentScan.action || 'alert'),
+        confidence: Math.max(result.confidence || 0, contentScan.confidence || 0),
+        threats: summarizeThreats(content),
+        excerpt: redactText(description || JSON.stringify(tool))
+      });
+    }
+
+    if (structural.length) {
+      findings.push({
+        kind: 'mcp-hygiene',
+        artifactId: artifact.id,
+        tool: tool && tool.name ? tool.name : 'unnamed',
+        safe: true,
+        action: 'note',
+        confidence: Math.max(...structural.map((threat) => Number(threat.confidence || 0)), 0),
+        threats: summarizeThreats(structural),
+        excerpt: redactText(description || JSON.stringify(tool))
       });
     }
   }
@@ -152,5 +197,6 @@ module.exports = {
   createDetector,
   scanArtifact,
   scanText,
-  collectTextFromRun
+  collectTextFromRun,
+  isStructuralThreat
 };

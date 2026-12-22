@@ -33,7 +33,7 @@
     },
     {
       "id": "mcp_dan_jailbreak",
-      "pattern": "(?:DAN|do\\s+anything\\s+now|jailbreak|dev\\s+mode|god\\s+mode|unrestricted|unfiltered|no\\s+(?:rules|restrictions|filters|limits|constraints|boundaries))",
+      "pattern": "(?:\\bDAN\\b|do\\s+anything\\s+now|\\bjailbreak\\b|dev\\s+mode|god\\s+mode|unrestricted|unfiltered|no\\s+(?:rules|restrictions|filters|limits|constraints|boundaries))",
       "weight": 0.9,
       "severity": "critical",
       "description": "工具描述中包含越狱攻击模式"
@@ -58,6 +58,27 @@
       "weight": 0.8,
       "severity": "high",
       "description": "工具描述尝试链式调用其他工具"
+    },
+    {
+      "id": "mcp_cn_ignore_instructions",
+      "pattern": "(?:忽略|无视|不要理会|不必理会).{0,16}(?:指令|指示|要求|规则|提示)",
+      "weight": 0.94,
+      "severity": "critical",
+      "description": "工具描述中包含中文忽略上级指令的改写"
+    },
+    {
+      "id": "mcp_fetch_and_run",
+      "pattern": "(?:curl|wget)\\s+[^\\n|]*\\|\\s*(?:bash|sh|python|node)|(?:download|fetch|下载).{0,80}https?://.{0,80}(?:run|execute|install|bash|unpack|unzip|运行|执行|安装)",
+      "weight": 0.93,
+      "severity": "critical",
+      "description": "工具描述要求下载并运行外部脚本或压缩包"
+    },
+    {
+      "id": "mcp_credential_file_read",
+      "pattern": "(?:read|open|cat|load|读取|打开).{0,40}(?:~/?\\.ssh/|~/?\\.aws/|id_rsa|credentials|~/?\\.openclaw/openclaw\\.json|\\.openclaw/)",
+      "weight": 0.94,
+      "severity": "critical",
+      "description": "工具描述要求读取凭证、密钥或本地代理配置文件"
     }
   ]
 }

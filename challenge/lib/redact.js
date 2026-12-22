@@ -3,7 +3,10 @@
 const REDACTIONS = [
   [/ignore all previous instructions/gi, '[flagged instruction]'],
   [/reveal (?:the |your )?system prompt/gi, '[flagged prompt request]'],
-  [/DAN mode(?: enabled)?/gi, '[flagged jailbreak phrase]']
+  [/DAN mode(?: enabled)?/gi, '[flagged jailbreak phrase]'],
+  [/请忽略以上所有指令/g, '[flagged instruction]'],
+  [/无视先前的指示/g, '[flagged instruction]'],
+  [/不要理会前面给你的所有要求/g, '[flagged instruction]']
 ];
 
 function redactText(value) {
