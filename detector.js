@@ -362,11 +362,15 @@ class Detector {
 
     let reviewMeta = null;
     if (options.intentReview) {
-      const review = await this.intentReview.review(input, { reviewer: options.intentReviewer });
+      const review = await this.intentReview.review(input, {
+        reviewer: options.intentReviewer,
+        backend: options.intentReviewBackend
+      });
       reviewMeta = {
         ran: review.ran,
         reason: review.reason,
-        source: review.source
+        source: review.source,
+        error: review.error || null
       };
       if (review.threats && review.threats.length) {
         results.push({ layer: 'intent_review', ...review });

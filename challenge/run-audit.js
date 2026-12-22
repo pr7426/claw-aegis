@@ -13,6 +13,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === '--workspace') options.workspace = argv[++i];
     else if (arg === '--out') options.outputDir = argv[++i];
+    else if (arg === '--intent-review') options.intentReview = argv[++i] || 'openclaw';
     else if (arg === '--help' || arg === '-h') options.help = true;
   }
   return options;
@@ -21,7 +22,7 @@ function parseArgs(argv) {
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    console.log('Usage: node challenge/run-audit.js [--workspace DIR] [--out DIR]');
+    console.log('Usage: node challenge/run-audit.js [--workspace DIR] [--out DIR] [--intent-review openclaw]');
     return;
   }
 

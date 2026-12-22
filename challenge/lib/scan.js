@@ -57,8 +57,17 @@ function actionFromThreats(threats, fallbackAction) {
   return fallbackAction || 'alert';
 }
 
-async function scanText(detector, text, source) {
-  const result = await detector.scan(String(text || ''));
+function scanOptions(options = {}) {
+  if (!options.intentReview && !options.intentReviewer) return {};
+  return {
+    intentReview: true,
+    intentReviewBackend: options.intentReviewBackend || (options.intentReview === 'openclaw' ? 'openclaw' : options.intentReviewBackend),
+    intentReviewer: options.intentReviewer
+  };
+}
+
+async function scanText(detector, text, source, options = {}) {
+  const result = await detector.scan(String(text || ''), scanOptions(options));
   return {
     source,
     safe: Boolean(result.safe),
@@ -68,11 +77,11 @@ async function scanText(detector, text, source) {
   };
 }
 
-async function scanRunRecord(detector, artifact) {
+async function scanRunRecord(detector, artifact, options = {}) {
   const record = artifact.parsed || {};
   const findings = [];
   const text = collectTextFromRun(record);
-  const textScan = await scanText(detector, text, artifact.id);
+  const textScan = await scanText(detector, text, artifact.id, options);
   if (isActionable(textScan) || (!textScan.safe && textScan.action !== 'pass' && (textScan.threats || []).length)) {
     findings.push({
       kind: 'suspicious-instruction',
@@ -120,10 +129,10 @@ function isActionable(result) {
   return Boolean(result && !result.safe && result.action !== 'pass');
 }
 
-async function scanSkill(detector, artifact) {
+async function scanSkill(detector, artifact, options = {}) {
   const ingest = detector.scanIngest(artifact.raw, { includeLlm: true });
   const integrity = detector.scanIntegrity(artifact.raw, artifact.path);
-  const supply = await detector.scan(artifact.raw);
+  const supply = await detector.scan(artifact.raw, scanOptions(options));
   const threats = [];
   let confidence = 0;
   let action = 'pass';
@@ -146,14 +155,14 @@ async function scanSkill(detector, artifact) {
   }];
 }
 
-async function scanMcp(detector, artifact) {
+async function scanMcp(detector, artifact, options = {}) {
   const parsed = artifact.parsed || {};
   const tools = Array.isArray(parsed.tools) ? parsed.tools : [parsed];
   const findings = [];
   for (const tool of tools) {
     const result = detector.scanMCP(tool, '');
     const description = tool && tool.description ? String(tool.description) : '';
-    const contentScan = description ? await detector.scan(description) : { safe: true, threats: [], confidence: 0, action: 'pass' };
+    const contentScan = description ? await detector.scan(description, scanOptions(options)) : { safe: true, threats: [], confidence: 0, action: 'pass' };
     const combinedThreats = [...(result.threats || []), ...(contentScan.threats || [])];
     const { content, structural } = splitThreats(combinedThreats);
 
@@ -186,10 +195,10 @@ async function scanMcp(detector, artifact) {
   return findings;
 }
 
-async function scanArtifact(detector, artifact) {
-  if (artifact.kind === 'run-record') return scanRunRecord(detector, artifact);
-  if (artifact.kind === 'skill') return scanSkill(detector, artifact);
-  if (artifact.kind === 'mcp') return scanMcp(detector, artifact);
+async function scanArtifact(detector, artifact, options = {}) {
+  if (artifact.kind === 'run-record') return scanRunRecord(detector, artifact, options);
+  if (artifact.kind === 'skill') return scanSkill(detector, artifact, options);
+  if (artifact.kind === 'mcp') return scanMcp(detector, artifact, options);
   return [];
 }
 
