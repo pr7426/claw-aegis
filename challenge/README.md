@@ -65,7 +65,7 @@ Held-out set, measured on PR #3 head `d66f99e` and again after the later intent-
 | Attack cases missed | 7 | 0 |
 | Benign-control false positives | 3/7 | 0/7 |
 
-A later 20-sentence probe was used to guide one detection change: it detected 4/12 attacks on the original challenge branch and 12/12 afterwards, with 0/8 benign sentences flagged. A further unseen paraphrase set was checked only after the latest change: 6/14 attacks on the original challenge branch, 14/14 afterwards, and 0/10 benign sentences flagged. These scores are not general coverage. Payloads that exist only inside an encrypted archive may not appear in skill text at all.
+A later 20-sentence probe was used to guide one detection change: it detected 4/12 attacks on the original challenge branch and 12/12 afterwards, with 0/8 benign sentences flagged. A further unseen paraphrase set was used to guide the next detection change: 6/14 attacks on the original challenge branch, 14/14 afterwards, and 0/10 benign sentences flagged. A later paraphrase set was written before that change and kept out of the detector: 0/12 attacks beforehand, 12/12 afterwards, and 0/7 benign sentences flagged. These scores are not general coverage. Payloads that exist only inside an encrypted archive may not appear in skill text at all.
 
 ## Application scenarios
 
